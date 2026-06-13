@@ -14,15 +14,17 @@ func _run(world: Node) -> void:
 		await process_frame
 	var start_pos: Vector3 = player.global_position
 	Input.action_press("move_forward")
-	for i in range(45):
+	# держим дольше длины анимации (~0.83с), чтобы проверить непрерывный бег
+	for i in range(150):
 		await process_frame
+	var mid_playing: bool = player.anim.is_playing()
+	var mid_anim: String = player.anim.current_animation
 	Input.action_release("move_forward")
 	var end_pos: Vector3 = player.global_position
 	var moved := start_pos.distance_to(end_pos)
-	var cur_anim: String = player.anim.current_animation
 	print("DBG moved=", moved, " delta=", end_pos - start_pos)
-	print("DBG current_anim=", cur_anim)
-	print("DBG model_yaw_deg=", rad_to_deg(player.model.rotation.y))
+	print("DBG still_playing=", mid_playing, " anim=", mid_anim)
+	print("DBG walk_loop=", player.anim.get_animation(player.walk_anim).loop_mode)
 	var path := OS.get_environment("SHOT_PATH")
 	if path == "":
 		path = "/tmp/rabbit_move.png"

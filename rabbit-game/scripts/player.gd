@@ -24,8 +24,18 @@ func _ready() -> void:
 	# Ищем их по ключевым словам, чтобы код не ломался при переименовании.
 	walk_anim = _pick(["walk", "run", "jump"])
 	idle_anim = _pick(["nose", "idle", "scratch"])
+	# Зацикливаем обе анимации: иначе они проигрываются один раз и замирают.
+	# Поэтому при удержании клавиши кролик делал лишь один прыжок.
+	_make_loop(walk_anim)
+	_make_loop(idle_anim)
 	if idle_anim != "":
 		anim.play(idle_anim)
+
+func _make_loop(anim_name: String) -> void:
+	if anim_name == "" or not anim.has_animation(anim_name):
+		return
+	anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+
 
 func _pick(keys: Array) -> String:
 	for a in anim.get_animation_list():
