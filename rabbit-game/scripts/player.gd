@@ -15,6 +15,7 @@ extends CharacterBody3D
 @export var cam_offset: Vector3 = Vector3(0.0, 9.0, 6.5)
 @export var cam_follow_speed: float = 8.0   # плавность слежения (больше = жёстче)
 @export var arrive_distance: float = 0.6  # на каком расстоянии считаем, что добежали
+@export var waypoint_flash_time: float = 0.6  # сколько секунд мигает маркер после клика
 
 # Узлы внутри игрока (см. world.tscn):
 @onready var model: Node3D = $Rabbit
@@ -31,7 +32,7 @@ var _is_scratching: bool = false   # сейчас проигрывается п�
 var _scratch_timer: float = 0.0    # сколько секунд до следующего почёсывания
 var _nav_active: bool = false      # бежим ли сейчас к точке по клику
 var _final_target: Vector3 = Vector3.ZERO  # конечная точка назначения
-var _wp_time: float = 0.0          # время для пульсации маркера
+var _wp_time: float = 0.0          # таймер вспышки маркера (отсчёт вниз)
 
 
 func _ready() -> void:
@@ -117,22 +118,29 @@ func set_destination(world_pos: Vector3) -> void:
 	_show_waypoint(world_pos)
 
 func _show_waypoint(p: Vector3) -> void:
+	# Маркер только отмечает место клика и быстро гаснет (кролик идёт дальше).
 	waypoint.global_position = Vector3(p.x, 0.05, p.z)
 	waypoint.visible = true
-	_wp_time = 0.0
+	_wp_time = waypoint_flash_time   # отсчёт вниз до исчезновения
 
 func _clear_waypoint() -> void:
+	# Прибыли к цели — останавливаем автобег. Маркер к этому моменту уже погас.
 	_nav_active = false
 	waypoint.visible = false
 
 func _animate_waypoint(delta: float) -> void:
-	# Подсветка действующей точки: пульсация размера + лёгкое вращение.
+	# Короткая вспышка-«пинг» по клику: кольцо расширяется и исчезает.
 	if not waypoint.visible:
 		return
-	_wp_time += delta
-	var s := 1.0 + 0.15 * sin(_wp_time * 6.0)
+	_wp_time -= delta
+	if _wp_time <= 0.0:
+		waypoint.visible = false
+		return
+	# progress 0..1 от начала к концу вспышки
+	var k: float = 1.0 - (_wp_time / waypoint_flash_time)
+	var s: float = 0.6 + 1.1 * k     # растёт наружу
 	waypoint.scale = Vector3(s, 1.0, s)
-	waypoint.rotate_y(delta * 2.0)
+	waypoint.rotate_y(delta * 3.0)
 
 
 func _physics_process(delta: float) -> void:
