@@ -14,17 +14,24 @@ extends CharacterBody3D
 # cam_offset — смещение камеры от игрока: высоко (Y) и позади (Z).
 @export var cam_offset: Vector3 = Vector3(0.0, 9.0, 6.5)
 @export var cam_follow_speed: float = 8.0   # плавность слежения (больше = жёстче)
+@export var arrive_distance: float = 0.6  # на каком расстоянии считаем, что добежали
 
 # Узлы внутри игрока (см. world.tscn):
 @onready var model: Node3D = $Rabbit
 @onready var anim: AnimationPlayer = $Rabbit/AnimationPlayer
 @onready var cam: Camera3D = $Camera3D
+@onready var agent: NavigationAgent3D = $NavAgent   # строит путь в обход препятствий
+@onready var waypoint: Node3D = get_node("../Waypoint")  # маркер точки назначения
 
 var walk_anim: String = ""   # имя анимации бега
 var scratch_anim: String = ""  # имя анимации «чешет нос»
 var _is_moving: bool = false
 var _is_scratching: bool = false   # сейчас проигрывается почёсывание
 var _scratch_timer: float = 0.0    # сколько секунд до следующего почёсывания
+var _nav_active: bool = false      # бежим ли сейчас к точке по клику
+var _final_target: Vector3 = Vector3.ZERO  # конечная точка назначения
+var _wp_time: float = 0.0          # время для пульсации маркера
+
 
 func _ready() -> void:
 	# Камера работает независимо от игрока (top_level), чтобы её можно
@@ -83,6 +90,50 @@ func _on_anim_finished(anim_name: String) -> void:
 		_enter_idle()
 
 
+# ── Click-to-move (как в Diablo) ─────────────────────────────────────
+func _unhandled_input(event: InputEvent) -> void:
+	# Левый клик мышью = указать точку, куда бежать.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_set_destination_from_mouse(event.position)
+
+func _set_destination_from_mouse(screen_pos: Vector2) -> void:
+	# Пускаем луч из камеры через курсор в мир и находим точку на земле.
+	var from := cam.project_ray_origin(screen_pos)
+	var to := from + cam.project_ray_normal(screen_pos) * 1000.0
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [get_rid()]   # не попадаем в самого кролика
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return
+	set_destination(hit.position)
+
+func set_destination(world_pos: Vector3) -> void:
+	# Задаём цель агенту — он сам построит путь в обход препятствий.
+	agent.target_position = world_pos
+	_final_target = world_pos
+	_nav_active = true
+	_show_waypoint(world_pos)
+
+func _show_waypoint(p: Vector3) -> void:
+	waypoint.global_position = Vector3(p.x, 0.05, p.z)
+	waypoint.visible = true
+	_wp_time = 0.0
+
+func _clear_waypoint() -> void:
+	_nav_active = false
+	waypoint.visible = false
+
+func _animate_waypoint(delta: float) -> void:
+	# Подсветка действующей точки: пульсация размера + лёгкое вращение.
+	if not waypoint.visible:
+		return
+	_wp_time += delta
+	var s := 1.0 + 0.15 * sin(_wp_time * 6.0)
+	waypoint.scale = Vector3(s, 1.0, s)
+	waypoint.rotate_y(delta * 2.0)
+
+
 func _physics_process(delta: float) -> void:
 	# 1) гравитация — тянем вниз, пока не на земле
 	if not is_on_floor():
@@ -92,10 +143,27 @@ func _physics_process(delta: float) -> void:
 
 	# 2) читаем клавиши. get_vector вернёт направление от -1 до 1 по двум осям.
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var dir := Vector3(input.x, 0.0, input.y)
+	var dir := Vector3.ZERO
+
+	if input.length() > 0.1:
+		# Ручное управление WASD перекрывает автобег и снимает точку назначения.
+		if _nav_active:
+			_clear_waypoint()
+		dir = Vector3(input.x, 0.0, input.y).normalized()
+	elif _nav_active:
+		# Автобег к точке. Прибытие считаем по ГОРИЗОНТАЛЬНОй дистанции:
+		# цель лежит на земле (y=0), а кролик выше — 3D-дистанция никогда не дойдёт до нуля.
+		var flat := Vector2(global_position.x - _final_target.x, global_position.z - _final_target.z)
+		if flat.length() < arrive_distance or agent.is_navigation_finished():
+			_clear_waypoint()   # пришли — гасим маркер
+		else:
+			var next := agent.get_next_path_position()
+			var to_next := next - global_position
+			to_next.y = 0.0
+			if to_next.length() > 0.05:
+				dir = to_next.normalized()
 
 	if dir.length() > 0.1:
-		dir = dir.normalized()
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
 		# поворачиваем модель в сторону движения (плавно)
@@ -117,6 +185,8 @@ func _physics_process(delta: float) -> void:
 
 	# 4) камера в стиле Diablo: плавно следует за игроком, держит его в центре
 	_update_camera(delta)
+	# 5) пульсация маркера точки назначения
+	_animate_waypoint(delta)
 
 func _update_camera(delta: float) -> void:
 	# Целевая позиция камеры = игрок + смещение (высоко и позади).
