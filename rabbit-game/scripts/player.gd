@@ -10,6 +10,10 @@ extends CharacterBody3D
 # Случайное почёсывание носа в покое: ждём от min до max секунд перед каждым.
 @export var idle_scratch_min: float = 4.0
 @export var idle_scratch_max: float = 10.0
+# Камера в стиле Diablo: вид сверху под углом, следует за игроком.
+# cam_offset — смещение камеры от игрока: высоко (Y) и позади (Z).
+@export var cam_offset: Vector3 = Vector3(0.0, 9.0, 6.5)
+@export var cam_follow_speed: float = 8.0   # плавность слежения (больше = жёстче)
 
 # Узлы внутри игрока (см. world.tscn):
 @onready var model: Node3D = $Rabbit
@@ -23,8 +27,11 @@ var _is_scratching: bool = false   # сейчас проигрывается п�
 var _scratch_timer: float = 0.0    # сколько секунд до следующего почёсывания
 
 func _ready() -> void:
-	# Наводим камеру на кролика (надёжнее, чем задавать угол вручную).
-	cam.look_at(global_position + Vector3(0.0, 0.3, 0.0), Vector3.UP)
+	# Камера работает независимо от игрока (top_level), чтобы её можно
+	# было свободно ставить в мире и плавно вести за героем (вид Diablo).
+	cam.top_level = true
+	cam.global_position = global_position + cam_offset
+	cam.look_at(global_position, Vector3.UP)
 	# Имена анимаций в модели: "walk_jump" и "nose scratch".
 	# Ищем их по ключевым словам, чтобы код не ломался при переименовании.
 	walk_anim = _pick(["walk", "run", "jump"])
@@ -107,6 +114,18 @@ func _physics_process(delta: float) -> void:
 
 	# 3) двигаем тело с учётом столкновений
 	move_and_slide()
+
+	# 4) камера в стиле Diablo: плавно следует за игроком, держит его в центре
+	_update_camera(delta)
+
+func _update_camera(delta: float) -> void:
+	# Целевая позиция камеры = игрок + смещение (высоко и позади).
+	var target_pos := global_position + cam_offset
+	# Плавно подтягиваем камеру к цели (не рывком).
+	var t: float = clampf(cam_follow_speed * delta, 0.0, 1.0)
+	cam.global_position = cam.global_position.lerp(target_pos, t)
+	# Камера всегда смотрит на игрока — он остаётся в центре экрана.
+	cam.look_at(global_position, Vector3.UP)
 
 func _enter_move() -> void:
 	# Начали двигаться — прерываем покой/почёсывание и включаем бег.
