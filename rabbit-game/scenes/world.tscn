@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://b8rabbitworld01"]
+[gd_scene load_steps=13 format=3 uid="uid://b8rabbitworld01"]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/rabbit.glb" id="2_rabbit"]
@@ -34,6 +34,17 @@ size = Vector3(200, 1, 200)
 radius = 0.55
 height = 2.0
 
+[sub_resource type="StandardMaterial3D" id="ObstacleMat"]
+albedo_color = Color(0.82, 0.45, 0.22, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="ObstacleMesh"]
+size = Vector3(2, 2, 2)
+material = SubResource("ObstacleMat")
+
+[sub_resource type="BoxShape3D" id="ObstacleShape"]
+size = Vector3(2, 2, 2)
+
 [node name="World" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -52,6 +63,15 @@ mesh = SubResource("GroundMesh")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("GroundCol")
+
+[node name="Obstacle" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -4)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Obstacle"]
+mesh = SubResource("ObstacleMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacle"]
+shape = SubResource("ObstacleShape")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
