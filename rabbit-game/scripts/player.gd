@@ -13,7 +13,6 @@ extends CharacterBody3D
 # Камера в стиле Diablo: вид сверху под углом, следует за игроком.
 # cam_offset — смещение камеры от игрока: высоко (Y) и позади (Z).
 @export var cam_offset: Vector3 = Vector3(0.0, 11.0, 8.0)
-@export var cam_follow_speed: float = 8.0   # плавность слежения (больше = жёстче)
 # Зум колёсиком мыши: множитель расстояния камеры (1 = базовый).
 @export var cam_zoom: float = 1.0
 @export var cam_zoom_min: float = 0.5   # ближе всего
@@ -292,13 +291,11 @@ func _physics_process(delta: float) -> void:
 	# 5) пульсация маркера точки назначения
 	_animate_waypoint(delta)
 
-func _update_camera(delta: float) -> void:
-	# Целевая позиция камеры = игрок + смещение, масштабированное зумом.
-	var target_pos := global_position + cam_offset * cam_zoom
-	# Плавно подтягиваем камеру к цели (не рывком).
-	var t: float = clampf(cam_follow_speed * delta, 0.0, 1.0)
-	cam.global_position = cam.global_position.lerp(target_pos, t)
-	# Камера всегда смотрит на игрока — он остаётся в центре экрана.
+func _update_camera(_delta: float) -> void:
+	# Камера ЖЁСТКО привязана к игроку — всегда ровно на смещении от героя, без
+	# сглаживания. Прежний плавный lerp давал отставание ~0.5 м во время бега,
+	# которое «доезжало» вперёд после остановки — это и был неприятный дрейф камеры.
+	cam.global_position = global_position + cam_offset * cam_zoom
 	cam.look_at(global_position, Vector3.UP)
 
 func _enter_move() -> void:
