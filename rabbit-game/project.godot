@@ -14,6 +14,18 @@ config/name="Rabbit World"
 run/main_scene="res://scenes/world.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 
+[display]
+
+; Стартовый размер окна. Без этой секции Godot открывает дефолтные
+; 1152x648 — на Retina-экране Mac это выглядит очень мелко.
+window/size/viewport_width=1280
+window/size/viewport_height=720
+; Разрешаем HiDPI (чёткая картинка на Retina).
+window/dpi/allow_hidpi=true
+; Содержимое масштабируется вместе с окном (UI остаётся пропорциональным).
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [input]
 
 move_forward={
