@@ -1,9 +1,11 @@
-[gd_scene load_steps=17 format=3 uid="uid://b8rabbitworld01"]
+[gd_scene load_steps=19 format=3 uid="uid://b8rabbitworld01"]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/rabbit.glb" id="2_rabbit"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="3_world"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="4_terrain"]
+[ext_resource type="Script" path="res://scripts/pond.gd" id="5_pond"]
+[ext_resource type="Script" path="res://scripts/grass.gd" id="6_grass"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.35, 0.58, 0.85, 1)
@@ -96,7 +98,6 @@ shape = SubResource("ObstacleShape")
 
 [node name="Waypoint" type="Node3D" parent="."]
 visible = false
-
 [node name="Ring" type="MeshInstance3D" parent="Waypoint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 mesh = SubResource("WaypointMesh")
@@ -121,3 +122,9 @@ avoidance_enabled = false
 [node name="Camera3D" type="Camera3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 6)
 fov = 48.0
+
+[node name="Pond" type="MeshInstance3D" parent="."]
+script = ExtResource("5_pond")
+
+[node name="Grass" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("6_grass")
