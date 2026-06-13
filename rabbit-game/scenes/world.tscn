@@ -35,6 +35,9 @@ size = Vector3(80, 1, 80)
 radius = 0.55
 height = 2.0
 
+[sub_resource type="BoxShape3D" id="PlayerBodyCol"]
+size = Vector3(1.1, 2.0, 2.7)
+
 [sub_resource type="StandardMaterial3D" id="ObstacleMat"]
 albedo_color = Color(0.82, 0.45, 0.22, 1)
 roughness = 0.85
@@ -111,7 +114,7 @@ script = ExtResource("1_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
-shape = SubResource("PlayerCol")
+shape = SubResource("PlayerBodyCol")
 
 [node name="NavAgent" type="NavigationAgent3D" parent="Player"]
 path_desired_distance = 1.0

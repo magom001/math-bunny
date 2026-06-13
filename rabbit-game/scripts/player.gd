@@ -22,6 +22,7 @@ extends CharacterBody3D
 @onready var cam: Camera3D = $Camera3D
 @onready var agent: NavigationAgent3D = $NavAgent   # строит путь в обход препятствий
 @onready var waypoint: Node3D = get_node("../Waypoint")  # маркер точки назначения
+@onready var body_col: CollisionShape3D = $CollisionShape3D  # коробка-коллайдер тела
 
 var walk_anim: String = ""   # имя анимации бега
 var scratch_anim: String = ""  # имя анимации «чешет нос»
@@ -182,6 +183,10 @@ func _physics_process(delta: float) -> void:
 
 	# 3) двигаем тело с учётом столкновений
 	move_and_slide()
+
+	# Коллайдер-коробка повторяет поворот модели, чтобы плотно облегать
+	# вытянутое тело кролика (иначе морда «протыкала» препятствия).
+	body_col.rotation.y = model.rotation.y
 
 	# 4) камера в стиле Diablo: плавно следует за игроком, держит его в центре
 	_update_camera(delta)
