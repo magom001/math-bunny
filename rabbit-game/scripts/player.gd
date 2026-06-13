@@ -19,6 +19,7 @@ extends CharacterBody3D
 @export var cam_zoom_min: float = 0.5   # ближе всего
 @export var cam_zoom_max: float = 2.5   # дальше всего
 @export var cam_zoom_step: float = 0.12  # шаг на один щелчок колёсика
+@export var cam_pinch_speed: float = 0.004  # чувствительность пинча пальцами (iPad)
 @export var arrive_distance: float = 0.6  # на каком расстоянии считаем, что добежали
 @export var waypoint_flash_time: float = 0.6  # сколько секунд мигает маркер после клика
 
@@ -38,6 +39,9 @@ var _scratch_timer: float = 0.0    # сколько секунд до следу
 var _nav_active: bool = false      # бежим ли сейчас к точке по клику
 var _final_target: Vector3 = Vector3.ZERO  # конечная точка назначения
 var _wp_time: float = 0.0          # таймер вспышки маркера (отсчёт вниз)
+# Пинч на тачскрине (iPad): храним позиции касаний по их индексу.
+var _touch_points: Dictionary = {}
+var _last_pinch_dist: float = 0.0
 
 
 func _ready() -> void:
@@ -107,6 +111,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		cam_zoom = clampf(cam_zoom - cam_zoom_step, cam_zoom_min, cam_zoom_max)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		cam_zoom = clampf(cam_zoom + cam_zoom_step, cam_zoom_min, cam_zoom_max)
+	# Трекпад Mac: жест «щипок» двумя пальцами. factor>1 — пальцы
+	# расходятся (приблизить), <1 — сходятся (отдалить).
+	elif event is InputEventMagnifyGesture:
+		cam_zoom = clampf(cam_zoom / event.factor, cam_zoom_min, cam_zoom_max)
+	# Сенсорный экран (iPad): касания — отслеживаем позиции пальцев.
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_touch_points[event.index] = event.position
+		else:
+			_touch_points.erase(event.index)
+			_last_pinch_dist = 0.0   # палец убрали — сбрасываем пинч
+	elif event is InputEventScreenDrag:
+		_touch_points[event.index] = event.position
+		# Два пальца на экране — считаем расстояние между ними.
+		if _touch_points.size() == 2:
+			var pts: Array = _touch_points.values()
+			var d: float = pts[0].distance_to(pts[1])
+			if _last_pinch_dist > 0.0:
+				# Пальцы разводятся (d растёт) — приблизить.
+				var diff: float = d - _last_pinch_dist
+				cam_zoom = clampf(cam_zoom - diff * cam_pinch_speed, cam_zoom_min, cam_zoom_max)
+			_last_pinch_dist = d
 
 func _set_destination_from_mouse(screen_pos: Vector2) -> void:
 	# Пускаем луч из камеры через курсор в мир и находим точку на земле.
