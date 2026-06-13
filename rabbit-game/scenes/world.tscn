@@ -17,7 +17,7 @@ sky_material = SubResource("SkyMat")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_energy = 1.0
+ambient_light_energy = 0.45
 tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="GroundMat"]
@@ -74,8 +74,8 @@ script = ExtResource("3_world")
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, 0, 0.5, 0.383, 0.6428, -0.6634, -0.3214, 0.766, 0.5567, 0, 12, 0)
-light_energy = 1.2
+transform = Transform3D(0.8192, -0.4699, 0.329, 0, 0.5736, 0.8192, -0.5736, -0.6711, 0.4699, 0, 12, 0)
+light_energy = 0.95
 shadow_enabled = true
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
@@ -125,3 +125,4 @@ avoidance_enabled = false
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 6)
+fov = 48.0
