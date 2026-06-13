@@ -7,6 +7,9 @@ extends CharacterBody3D
 @export var turn_speed: float = 12.0    # как быстро кролик разворачивается
 @export var gravity: float = 20.0       # сила притяжения вниз
 @export var model_yaw_offset: float = 0.0  # доворот модели, если смотрит не туда
+# Наклон тела по рельефу: на подъёме задирает нос, на спуске опускает.
+@export var tilt_speed: float = 8.0     # как быстро подстраивает наклон под склон
+@export var max_tilt_deg: float = 35.0  # ограничение наклона (чтобы не «ложился»)
 # Случайное почёсывание носа в покое: ждём от min до max секунд перед каждым.
 @export var idle_scratch_min: float = 4.0
 @export var idle_scratch_max: float = 10.0
@@ -32,7 +35,8 @@ extends CharacterBody3D
 @onready var cam: Camera3D = $Camera3D
 @onready var agent: NavigationAgent3D = $NavAgent   # строит путь в обход препятствий
 @onready var waypoint: Node3D = get_node("../Waypoint")  # маркер точки назначения
-@onready var body_col: CollisionShape3D = $CollisionShape3D  # коробка-коллайдер тела
+@onready var body_col: CollisionShape3D = $CollisionShape3D  # капсула-коллайдер тела
+@onready var terrain: Node = get_node_or_null("../NavRegion/Terrain")  # для наклона по рельефу
 
 var walk_anim: String = ""   # имя анимации бега
 var scratch_anim: String = ""  # имя анимации «чешет нос»
@@ -54,6 +58,10 @@ var _plan_pending: bool = false
 
 
 func _ready() -> void:
+	# Прилипание к полу на склонах/спусках: без этого на неровной
+	# поверхности кролик «отрывается» и улетает. up_direction — вверх.
+	floor_snap_length = 1.0
+	floor_max_angle = deg_to_rad(60.0)   # можно взбираться на довольно крутые холмы
 	# Камера работает независимо от игрока (top_level), чтобы её можно
 	# было свободно ставить в мире и плавно вести за героем (вид Diablo).
 	cam.top_level = true
@@ -278,13 +286,12 @@ func _physics_process(delta: float) -> void:
 	# 3) двигаем тело с учётом столкновений
 	move_and_slide()
 
+	# наклон тела по рельефу (после движения — позиция и is_on_floor актуальны)
+	_update_body_tilt(delta)
+
 	# Когда путь агента готов — подгоняем скорость прыжка под дистанцию.
 	if _nav_active and _plan_pending:
 		_try_make_plan()
-
-	# Коллайдер-коробка повторяет поворот модели, чтобы плотно облегать
-	# вытянутое тело кролика (иначе морда «протыкала» препятствия).
-	body_col.rotation.y = model.rotation.y
 
 	# 4) камера в стиле Diablo: плавно следует за игроком, держит его в центре
 	_update_camera(delta)
@@ -297,7 +304,31 @@ func _update_camera(_delta: float) -> void:
 	# которое «доезжало» вперёд после остановки — это и был неприятный дрейф камеры.
 	cam.global_position = global_position + cam_offset * cam_zoom
 	cam.look_at(global_position, Vector3.UP)
-
+# Наклон тела по рельефу: на подъёме кролик задирает нос, на спуске — опускает,
+# на косогоре кренится вбок. Высоту берём из террейна в точках спереди/сзади и
+# слева/справа — это даёт ПЛАВНЫЙ наклон (без дёрганья по граням меша).
+func _update_body_tilt(delta: float) -> void:
+	var target_pitch: float = 0.0
+	var target_roll: float = 0.0
+	if is_on_floor() and terrain != null and terrain.has_method("height_at"):
+		var yaw: float = model.rotation.y
+		var fwd := Vector3(sin(yaw), 0.0, cos(yaw))     # куда смотрит кролик
+		var rgt := Vector3(-cos(yaw), 0.0, sin(yaw))    # его право
+		var probe: float = 0.9                          # база замера, метры
+		var px: float = global_position.x
+		var pz: float = global_position.z
+		var h_f: float = terrain.height_at(px + fwd.x * probe, pz + fwd.z * probe)
+		var h_b: float = terrain.height_at(px - fwd.x * probe, pz - fwd.z * probe)
+		var h_r: float = terrain.height_at(px + rgt.x * probe, pz + rgt.z * probe)
+		var h_l: float = terrain.height_at(px - rgt.x * probe, pz - rgt.z * probe)
+		var lim: float = deg_to_rad(max_tilt_deg)
+		# нос вверх на подъёме (h_f>h_b) => отрицательный поворот вокруг X
+		target_pitch = clampf(-atan2(h_f - h_b, 2.0 * probe), -lim, lim)
+		# крен: правый край выше (h_r>h_l) => отрицательный поворот вокруг Z.
+		# Крен делаем деликатнее питча (0.6), иначе на косогоре кролика «перекручивает».
+		target_roll = clampf(-atan2(h_r - h_l, 2.0 * probe) * 0.6, -lim, lim)
+	model.rotation.x = lerp_angle(model.rotation.x, target_pitch, tilt_speed * delta)
+	model.rotation.z = lerp_angle(model.rotation.z, target_roll, tilt_speed * delta)
 func _enter_move() -> void:
 	# Начали двигаться — прерываем покой/почёсывание/доигрывание и включаем бег.
 	_is_moving = true

@@ -8,12 +8,13 @@ uniform vec4 albedo : source_color = vec4(0.8, 0.5, 0.3, 1.0);
 // Сколько ступеней света (2 = свет/тень, 3 = +полутень).
 uniform int steps : hint_range(2, 4) = 3;
 // Насколько тёмная теневая зона (0 = чёрная, 1 = без затемнения).
-uniform float shadow_tint : hint_range(0.0, 1.0) = 0.45;
+uniform float shadow_tint : hint_range(0.0, 1.0) = 0.32;
 // Мягкость границы между ступенями (0 = резко, как в аниме).
 uniform float band_smooth : hint_range(0.0, 0.2) = 0.02;
 
 void fragment() {
-	ALBEDO = albedo.rgb;
+	// COLOR — вершинный цвет: у террейна это высотный градиент, у прочих мешей = белый.
+	ALBEDO = albedo.rgb * COLOR.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

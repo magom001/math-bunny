@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/rabbit.glb" id="2_rabbit"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="3_world"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="4_terrain"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.35, 0.58, 0.85, 1)
@@ -17,7 +18,7 @@ sky_material = SubResource("SkyMat")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_energy = 0.45
+ambient_light_energy = 0.25
 tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="GroundMat"]
@@ -32,7 +33,7 @@ material = SubResource("GroundMat")
 size = Vector3(80, 1, 80)
 
 [sub_resource type="CapsuleShape3D" id="PlayerCol"]
-radius = 0.55
+radius = 0.7
 height = 2.0
 
 [sub_resource type="BoxShape3D" id="PlayerBodyCol"]
@@ -81,14 +82,8 @@ shadow_enabled = true
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavMesh")
 
-[node name="Ground" type="StaticBody3D" parent="NavRegion"]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavRegion/Ground"]
-mesh = SubResource("GroundMesh")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavRegion/Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-shape = SubResource("GroundCol")
+[node name="Terrain" type="StaticBody3D" parent="NavRegion"]
+script = ExtResource("4_terrain")
 
 [node name="Obstacle" type="StaticBody3D" parent="NavRegion"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -4)
@@ -114,7 +109,7 @@ script = ExtResource("1_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
-shape = SubResource("PlayerBodyCol")
+shape = SubResource("PlayerCol")
 
 [node name="NavAgent" type="NavigationAgent3D" parent="Player"]
 path_desired_distance = 1.0

@@ -9,11 +9,28 @@ const TOON := preload("res://shaders/toon.gdshader")
 @onready var nav_region: NavigationRegion3D = $NavRegion
 
 func _ready() -> void:
+	# Сажаем препятствия на поверхность холмистого террейна (раньше земля была
+	# плоской y=0, теперь под кубом рельеф — иначе он парит/тонет).
+	_snap_obstacles_to_terrain()
 	# Синхронное запекание один раз при старте (false = не в отдельном потоке,
-	# чтобы сетка была готова сразу к первому клику).
+	# чтобы сетка была готова сразу к первому клику). Делаем ПОСЛЕ посадки куба,
+	# чтобы «дырка» в навигации совпала с его реальным положением.
 	nav_region.bake_navigation_mesh(false)
 	# Включаем cel/toon-стиль для всей сцены (ступенчатый свет).
 	_apply_toon_to_all(self)
+
+# Ставит куб-препятствие основанием на поверхность террейна.
+func _snap_obstacles_to_terrain() -> void:
+	var terrain := nav_region.get_node_or_null("Terrain")
+	if terrain == null or not terrain.has_method("height_at"):
+		return
+	var obstacle := nav_region.get_node_or_null("Obstacle")
+	if obstacle == null or not (obstacle is Node3D):
+		return
+	var o := obstacle as Node3D
+	# Куб 2×2×2 → центр на высоте поверхности + половина высоты (1 м).
+	var surf: float = terrain.height_at(o.position.x, o.position.z)
+	o.position.y = surf + 1.0
 
 # ── Toon (cel) стиль ─────────────────────────────────────────────────
 # Назначаем каждому мешу toon-материал, перенося его базовый цвет.
