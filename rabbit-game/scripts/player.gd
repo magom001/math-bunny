@@ -12,8 +12,13 @@ extends CharacterBody3D
 @export var idle_scratch_max: float = 10.0
 # Камера в стиле Diablo: вид сверху под углом, следует за игроком.
 # cam_offset — смещение камеры от игрока: высоко (Y) и позади (Z).
-@export var cam_offset: Vector3 = Vector3(0.0, 9.0, 6.5)
+@export var cam_offset: Vector3 = Vector3(0.0, 11.0, 8.0)
 @export var cam_follow_speed: float = 8.0   # плавность слежения (больше = жёстче)
+# Зум колёсиком мыши: множитель расстояния камеры (1 = базовый).
+@export var cam_zoom: float = 1.0
+@export var cam_zoom_min: float = 0.5   # ближе всего
+@export var cam_zoom_max: float = 2.5   # дальше всего
+@export var cam_zoom_step: float = 0.12  # шаг на один щелчок колёсика
 @export var arrive_distance: float = 0.6  # на каком расстоянии считаем, что добежали
 @export var waypoint_flash_time: float = 0.6  # сколько секунд мигает маркер после клика
 
@@ -39,7 +44,7 @@ func _ready() -> void:
 	# Камера работает независимо от игрока (top_level), чтобы её можно
 	# было свободно ставить в мире и плавно вести за героем (вид Diablo).
 	cam.top_level = true
-	cam.global_position = global_position + cam_offset
+	cam.global_position = global_position + cam_offset * cam_zoom
 	cam.look_at(global_position, Vector3.UP)
 	# Имена анимаций в модели: "walk_jump" и "nose scratch".
 	# Ищем их по ключевым словам, чтобы код не ломался при переименовании.
@@ -97,6 +102,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Левый клик мышью = указать точку, куда бежать.
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_set_destination_from_mouse(event.position)
+	# Колёсико мыши = зум. Вверх — приблизить, вниз — отдалить.
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		cam_zoom = clampf(cam_zoom - cam_zoom_step, cam_zoom_min, cam_zoom_max)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		cam_zoom = clampf(cam_zoom + cam_zoom_step, cam_zoom_min, cam_zoom_max)
 
 func _set_destination_from_mouse(screen_pos: Vector2) -> void:
 	# Пускаем луч из камеры через курсор в мир и находим точку на земле.
@@ -202,8 +212,8 @@ func _physics_process(delta: float) -> void:
 	_animate_waypoint(delta)
 
 func _update_camera(delta: float) -> void:
-	# Целевая позиция камеры = игрок + смещение (высоко и позади).
-	var target_pos := global_position + cam_offset
+	# Целевая позиция камеры = игрок + смещение, масштабированное зумом.
+	var target_pos := global_position + cam_offset * cam_zoom
 	# Плавно подтягиваем камеру к цели (не рывком).
 	var t: float = clampf(cam_follow_speed * delta, 0.0, 1.0)
 	cam.global_position = cam.global_position.lerp(target_pos, t)
