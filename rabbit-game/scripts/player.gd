@@ -22,6 +22,10 @@ extends CharacterBody3D
 @export var cam_pinch_speed: float = 0.004  # чувствительность пинча пальцами (iPad)
 @export var arrive_distance: float = 0.6  # на каком расстоянии считаем, что добежали
 @export var waypoint_flash_time: float = 0.6  # сколько секунд мигает маркер после клика
+# Подгонка анимации под дистанцию: меняем скорость прыжка в этих
+# пределах, чтобы в путь уложилось ЦЕЛОЕ число циклов (приземление на границе).
+@export var anim_speed_min: float = 0.7
+@export var anim_speed_max: float = 1.4
 
 # Узлы внутри игрока (см. world.tscn):
 @onready var model: Node3D = $Rabbit
@@ -42,6 +46,12 @@ var _wp_time: float = 0.0          # таймер вспышки маркера 
 # Пинч на тачскрине (iPad): храним позиции касаний по их индексу.
 var _touch_points: Dictionary = {}
 var _last_pinch_dist: float = 0.0
+# «Доигрывание» прыжка: когда кролик остановился, даём текущему
+# циклу анимации доиграть до конца, чтобы не замирать в позе на середине прыжка.
+var _finishing_walk: bool = false
+var _prev_walk_pos: float = 0.0
+# План бега по клику: надо ли пересчитать скорость анимации под дистанцию.
+var _plan_pending: bool = false
 
 
 func _ready() -> void:
@@ -85,6 +95,7 @@ func _play_neutral() -> void:
 
 func _enter_idle() -> void:
 	_is_scratching = false
+	anim.speed_scale = 1.0   # возвращаем обычную скорость для покоя/почёсывания
 	_play_neutral()
 	_reset_scratch_timer()
 
@@ -151,7 +162,41 @@ func set_destination(world_pos: Vector3) -> void:
 	agent.target_position = world_pos
 	_final_target = world_pos
 	_nav_active = true
+	# Путь у агента появится через кадр — тогда подгоним скорость прыжка
+	# под дистанцию (см. _try_make_plan), чтобы приземлиться ровно на цикле.
+	_plan_pending = true
 	_show_waypoint(world_pos)
+
+# Подгонка скорости анимации под дистанцию: считаем длину пути, делим на
+# длину одного цикла прыжка → округляем до ЦЕЛОГО числа циклов N, и слегка
+# меняем скорость анимации так, чтобы ровно N циклов уложились в путь.
+# Тогда у цели кролик окажется почти на границе цикла — без обрыва и без
+# «допрыгивания на месте».
+func _try_make_plan() -> void:
+	if walk_anim == "" or speed <= 0.0:
+		_plan_pending = false
+		return
+	var path: PackedVector3Array = agent.get_current_navigation_path()
+	if path.size() < 2:
+		return  # путь ещё не готов — попробуем в следующем кадре
+	# Длина пути от текущей позиции по всем углам маршрута.
+	var path_len: float = 0.0
+	var prev: Vector3 = global_position
+	for p in path:
+		path_len += prev.distance_to(p)
+		prev = p
+	var base_cycle: float = anim.get_animation(walk_anim).length
+	if base_cycle <= 0.0 or path_len < 0.001:
+		_plan_pending = false
+		return
+	var travel_time: float = path_len / speed
+	var raw_cycles: float = travel_time / base_cycle      # сколько циклов «влезает» на базовой скорости
+	var n: int = maxi(1, int(round(raw_cycles)))          # округляем до целого
+	# speed_scale, при котором N циклов занимают ровно travel_time:
+	var s: float = float(n) * base_cycle / travel_time
+	anim.speed_scale = clampf(s, anim_speed_min, anim_speed_max)
+	_plan_pending = false
+
 
 func _show_waypoint(p: Vector3) -> void:
 	# Маркер только отмечает место клика и быстро гаснет (кролик идёт дальше).
@@ -194,6 +239,8 @@ func _physics_process(delta: float) -> void:
 		# Ручное управление WASD перекрывает автобег и снимает точку назначения.
 		if _nav_active:
 			_clear_waypoint()
+			_plan_pending = false
+			anim.speed_scale = 1.0   # ручной бег — обычная скорость прыжка
 		dir = Vector3(input.x, 0.0, input.y).normalized()
 	elif _nav_active:
 		# Автобег к точке. Прибытие считаем по ГОРИЗОНТАЛЬНОй дистанции:
@@ -221,12 +268,20 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		if _is_moving:
-			_enter_idle()
+			# Не обрываем бег резко — даём прыжку доиграть текущий цикл.
+			_begin_finish_walk()
 		_is_moving = false
-		_update_idle(delta)
+		if _finishing_walk:
+			_update_finish_walk()
+		else:
+			_update_idle(delta)
 
 	# 3) двигаем тело с учётом столкновений
 	move_and_slide()
+
+	# Когда путь агента готов — подгоняем скорость прыжка под дистанцию.
+	if _nav_active and _plan_pending:
+		_try_make_plan()
 
 	# Коллайдер-коробка повторяет поворот модели, чтобы плотно облегать
 	# вытянутое тело кролика (иначе морда «протыкала» препятствия).
@@ -247,11 +302,33 @@ func _update_camera(delta: float) -> void:
 	cam.look_at(global_position, Vector3.UP)
 
 func _enter_move() -> void:
-	# Начали двигаться — прерываем покой/почёсывание и включаем бег.
+	# Начали двигаться — прерываем покой/почёсывание/доигрывание и включаем бег.
 	_is_moving = true
 	_is_scratching = false
+	_finishing_walk = false
+	# По умолчанию обычная скорость; для авто-бега её перекроет _try_make_plan.
+	if not _plan_pending:
+		anim.speed_scale = 1.0
 	if walk_anim != "" and anim.current_animation != walk_anim:
 		anim.play(walk_anim)
+
+# Когда движение прекратилось, не рвём анимацию прыжка на середине:
+# она продолжает играть до конца текущего цикла, и лишь потом кролик садится.
+func _begin_finish_walk() -> void:
+	if walk_anim == "" or anim.current_animation != walk_anim:
+		_enter_idle()
+		return
+	_finishing_walk = true
+	_prev_walk_pos = anim.current_animation_position
+
+func _update_finish_walk() -> void:
+	# Цикл зациклен, поэтому конец цикла ловим по «перемотке» позиции в начало.
+	var pos: float = anim.current_animation_position
+	if pos < _prev_walk_pos:
+		_finishing_walk = false
+		_enter_idle()   # прыжок доигран — теперь спокойная стойка
+	else:
+		_prev_walk_pos = pos
 
 func _update_idle(delta: float) -> void:
 	# Пока стоим и НЕ чешемся — отсчитываем время до случайного почёсывания.
