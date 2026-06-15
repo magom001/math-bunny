@@ -6,13 +6,19 @@ for. 💛
 
 ## What this is
 
-**Math Bunny is a non‑profit educational game.** The goal is simple: make an
-adventure/RPG‑style game that motivates kids (~8 years old) to *want* to practise
-mental math — addition, subtraction, multiplication and division — by hiding solid
+**Math Bunny is a non‑profit educational game.** The goal is to make an
+adventure/RPG‑style game that motivates kids to *want* to learn — by hiding solid
 teaching methods inside fun quests.
 
+It **starts with mental math** (addition, subtraction, multiplication, division)
+because that's the easiest subject to validate first — but the bigger vision is an
+education *platform*. Every activity is a self‑contained "mini‑game" plugged into
+a shared world and progress system, so new subjects (reading, spelling, geography,
+logic, music, languages…) and new age ranges can be added indefinitely. **The
+project can grow ad infinitum** — math is just chapter one.
+
 There is **no profit motive here.** No ads, no paywalls, no selling data. If it
-ever reaches kids and helps even a few of them stop dreading math, that's the
+ever reaches kids and helps even a few of them stop dreading learning, that's the
 entire reward. I'd love for it to grow into something a community owns together.
 
 ## I need basically everyone — but especially:
@@ -33,11 +39,13 @@ UI mood, a friendly mascot/guide. Turn the written vision into images that make
 people *want* to build it.
 
 ### 👩‍🏫 Teachers & Tutors (mini‑game designers)
-**This is huge.** Each math skill becomes a small game. I need people who
-understand how kids actually learn to help design these mini‑games:
-number bonds, "make 10", subitizing flashes, the array model for multiplication,
-fair‑share division, carrying/borrowing across tens. You don't need to code — a
-clear description of the exercise and the "aha" moment is gold.
+**This is huge.** Each skill becomes a small game. I need people who understand
+how kids actually learn to help design these mini‑games. We're starting with
+math — number bonds, "make 10", subitizing flashes, the array model for
+multiplication, fair‑share division, carrying/borrowing across tens — but if you
+teach **reading, spelling, geography, music, logic, or languages**, I'd love your
+ideas for activities in those subjects too. You don't need to code — a clear
+description of the exercise and the "aha" moment is gold.
 
 ### 👪 Parents (and really, anyone)
 You're the most important group. You know what makes a kid lean in vs. tune out.
@@ -73,10 +81,12 @@ Honestly, not money — this is a labour of love. But I can offer:
 
 - **Kids first, kindness always.** No punishing or shaming mechanics. Mistakes are
   soft and retryable.
-- **The math is invisible.** It should feel like play, never like a worksheet.
+- **The learning is invisible.** It should feel like play, never like a worksheet.
+- **One subject at a time, but built to grow.** Start with math, keep the door
+  open for every subject after it.
 - **Accessible by default.** Big touch targets, readable text, color is never the
   only cue, gentle pacing.
 - **Non‑profit forever.** Whatever this becomes, it stays free for families.
 
-Thank you for even reading this. If you're a parent who wants their kid to *enjoy*
-getting better at math — help me make that real. 🐰✨
+Thank you for even reading this. If you want kids to *enjoy* learning — starting
+with math, and growing from there — help me make that real. 🐰✨

@@ -1,12 +1,26 @@
 # 🐰 Math Bunny
 
-> A **non‑profit**, open educational game with an RPG twist — built to motivate
-> kids to practise **mental math** because they *want* to, not because
-> they're told to.
+> A **non‑profit**, open educational game with an RPG twist — built to make
+> learning something kids *want* to do, not something they're told to do.
+> It **starts with mental math**, and is designed to grow into other subjects
+> over time.
 
-Math Bunny hides a proven teaching method inside a cozy 3D adventure. The child
-thinks they're exploring a world, mining resources and building a home — but every
-"job" is really a carefully designed math exercise. The pedagogy is invisible.
+Math Bunny hides real teaching methods inside a cozy 3D adventure. The child
+thinks they're exploring a world, gathering resources and building a home — but
+every "job" is really a carefully designed learning exercise. The pedagogy is
+invisible.
+
+**The long‑term goal is an education platform, not a single math app.** Math is
+where we start — it has clear, well‑studied methods and is easy to gamify — but
+the architecture (a world full of activities, each one a self‑contained
+"mini‑game" plugged into a shared progress system) is built so new subjects and
+new activities can be added indefinitely. Reading, spelling, geography, music,
+logic, languages — the world can keep growing. There's no fixed finish line.
+
+It's also **not aimed at one narrow age.** We're starting with early mental math
+(roughly primary‑school level) because that's the first audience and the easiest
+to validate, but difficulty adapts per‑child, and new subjects will bring their
+own age ranges. The aim is a game any kid can grow *with*.
 
 This is a passion project. There is **no money, no ads, no data harvesting, no
 in‑app purchases** — and there never will be. See [SUPPORT.md](SUPPORT.md) if you'd
@@ -29,6 +43,7 @@ appears in debug builds.)*
 
 ## The idea
 
+We start with **math** because the methods are well‑studied and easy to gamify.
 The teaching method (see [project.md](project.md)) combines two established
 approaches:
 
@@ -45,7 +60,12 @@ worksheets:
 | Number bonds / "make 10" | Mini‑game at a resource node |
 | Scaffolding (fading hints) | Difficulty adapts to the child (ELO) |
 | Speed practice (< 1.5 s) | A soft, optional per‑question timer |
-| Reward loop | Solve math → earn resources → build |
+| Reward loop | Solve a task → earn resources → build |
+
+The key point: a "mini‑game" is just an activity plugged into a shared progress
+system (difficulty rating, rewards, inventory). Nothing about that contract is
+math‑specific — a spelling, geography, or music activity drops into the exact
+same slots. **Math is the first subject, not the only one.**
 
 ### The core loop (current vertical slice)
 
