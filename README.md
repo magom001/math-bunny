@@ -139,7 +139,10 @@ read **[SUPPORT.md](SUPPORT.md)**.
 ## License & ethics
 
 - **Non‑profit, forever.** No ads, no tracking, no monetization.
+- **License:** [CC BY‑NC‑SA 4.0](LICENSE.md) — share and adapt freely, but
+  **never for commercial gain or profit.** Derivatives must stay free and
+  non‑commercial under the same license, with attribution.
 - Made for kids, so it follows kid‑safe, accessible design (no punishing
   "wrong!" red‑X shaming, large touch targets, color is never the only signal).
-- A formal open‑source license will be added; until then, please ask before
-  redistributing. Third‑party assets remain under their own licenses.
+- Third‑party assets (e.g. bundled models/fonts/sounds) remain under their own
+  licenses.
