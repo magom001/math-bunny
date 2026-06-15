@@ -1,6 +1,10 @@
-extends SceneTree
+extends Node
 # Проверка визуального прохода: воспроизводимость рельефа, спокойная амплитуда,
-# впадина пруда и трава (есть, не под водой). Headless.
+# впадина пруда и трава (есть, не под водой) + обход воды навигацией.
+# Запускается как СЦЕНА (tools/test_world_visuals.tscn), чтобы автозагрузки
+# (Palette/GameState/SceneRouter), на которые ссылается мир, были доступны —
+# при запуске через `-s` SceneTree-скрипт autoload не инициализируются и сыпались
+# «Identifier not found: SceneRouter/GameState».
 
 var _failed := false
 func _check(c: bool, m: String) -> void:
@@ -8,23 +12,27 @@ func _check(c: bool, m: String) -> void:
 		_failed = true
 		printerr("FAIL: ", m)
 
-func _init() -> void:
+func _ready() -> void:
 	_run()
 
 func _run() -> void:
+	var tree := get_tree()
+	var root := tree.root
+	await tree.process_frame   # выйти из фазы _ready перед add_child
+
 	var scn := load("res://scenes/world.tscn")
 	var w1: Node = scn.instantiate()
 	root.add_child(w1)
-	await process_frame
-	await process_frame
+	await tree.process_frame
+	await tree.process_frame
 	var t1 := w1.get_node("NavRegion/Terrain")
 	var grass := w1.get_node("Grass")
 
 	# Воспроизводимость: второй экземпляр даёт ИДЕНТИЧНЫЙ рельеф.
 	var w2: Node = scn.instantiate()
 	root.add_child(w2)
-	await process_frame
-	await process_frame
+	await tree.process_frame
+	await tree.process_frame
 	var t2 := w2.get_node("NavRegion/Terrain")
 	var pts := [Vector2(0, 0), Vector2(5, -3), Vector2(-8, 6), Vector2(20, -15)]
 	for p in pts:
@@ -58,7 +66,7 @@ func _run() -> void:
 	var nav := w1.get_node("NavRegion")
 	var map: RID = nav.get_navigation_map()
 	for _i in range(5):
-		await physics_frame
+		await tree.physics_frame
 	var pc2 := Vector2(t1.pond_center.x, t1.pond_center.y)
 	var from := Vector3(pc2.x - (t1.pond_radius + 4.0), 0.0, pc2.y)
 	var to := Vector3(pc2.x + (t1.pond_radius + 4.0), 0.0, pc2.y)
@@ -73,6 +81,6 @@ func _run() -> void:
 		" water=", t1.water_level, " far_h=", snappedf(hf, 0.01),
 		" route_gap=", snappedf(min_center, 0.1), " path_pts=", path.size())
 	if _failed:
-		print("FAIL test_world_visuals"); quit(1)
+		print("FAIL test_world_visuals"); tree.quit(1)
 	else:
-		print("OK test_world_visuals"); quit(0)
+		print("OK test_world_visuals"); tree.quit(0)
