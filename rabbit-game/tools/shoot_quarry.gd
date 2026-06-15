@@ -39,6 +39,13 @@ func _shoot_ui(s: Node) -> void:
 	quit()
 
 func _shoot_world(w: Node) -> void:
+	# Для дебаг-оверлея ELO: зададим пару рейтингов, чтобы было что показать.
+	var gs := root.get_node_or_null("GameState")
+	if gs:
+		gs.apply_puzzle_result({"solved": true, "accuracy": 1.0, "speed_factor": 0.8,
+			"skill_id": "bonds-to-10", "task_rating": 1000.0})
+		gs.apply_puzzle_result({"solved": true, "accuracy": 0.9, "speed_factor": 0.7,
+			"skill_id": "add-within-20", "task_rating": 1300.0})
 	var cam := Camera3D.new()
 	cam.fov = 48.0
 	root.add_child(cam)

@@ -97,6 +97,15 @@ func _run() -> void:
 	_check(abs(GameState.get_rating("persist") - saved) < 0.001, "rating persisted across save/load (%.2f vs %.2f)" % [GameState.get_rating("persist"), saved])
 	GameState.reset(true)                # убрать тестовый файл
 
+	# ── 7) Дебаг-оверлей ELO (есть в debug-сборке, обновляется по рейтингу) ──
+	if OS.is_debug_build():
+		_check(GameState._dbg_label != null, "debug ELO overlay exists in debug build")
+		GameState.apply_puzzle_result({"solved": true, "accuracy": 1.0, "speed_factor": 1.0,
+			"skill_id": "overlay-test", "task_rating": 1000.0})
+		var txt: String = GameState._dbg_label.text if GameState._dbg_label else ""
+		_check(txt.find("overlay-test") != -1, "overlay shows skill after update")
+		GameState.reset(true)
+
 	print("DBG t1101=%.2f t1400=%.2f floor=%.1f win_delta=%.2f loss_delta=%.2f" % [t1101, t1400, GameState.TIME_FLOOR, float(win["delta"]), float(loss["delta"])])
 	if _failed:
 		print("FAIL test_game_state"); tree.quit(1)

@@ -37,8 +37,18 @@ const R_AT_FLOOR := 1700.0     # рейтинг, при котором дост�
 var _ratings: Dictionary = {}        # skill_id -> float
 var _series_done: Dictionary = {}    # skill_id -> int (для затухания K)
 
+## Эмитится при любом изменении рейтинга (для UI/дебаг-оверлея).
+signal rating_changed(skill_id: String, new_rating: float)
+
+# Дебаг-оверлей с текущим ELO (только в debug-сборке).
+var _dbg_label: Label = null
+
 func _ready() -> void:
 	load_state()
+	# Оверлей с ELO показываем ТОЛЬКО при дебаге (в релиз-экспорте его нет).
+	if OS.is_debug_build():
+		_make_debug_overlay()
+		_refresh_debug_overlay()
 
 ## Текущий рейтинг навыка (по умолчанию START_RATING).
 func get_rating(skill_id: String) -> float:
@@ -79,6 +89,8 @@ func apply_puzzle_result(result: Dictionary) -> Dictionary:
 	_ratings[skill] = r_new
 	_series_done[skill] = n + 1
 	save_state()
+	rating_changed.emit(skill, r_new)
+	_refresh_debug_overlay()
 	return {
 		"changed": true, "skill_id": skill,
 		"old": r_child, "new": r_new, "delta": r_new - r_child,
@@ -110,6 +122,7 @@ func load_state() -> void:
 	var d: Dictionary = parsed
 	_ratings = d.get("ratings", {})
 	_series_done = d.get("series", {})
+	_refresh_debug_overlay()
 
 ## Сброс в память (для тестов/новой игры). delete_file=true стирает и файл.
 func reset(delete_file: bool = false) -> void:
@@ -117,3 +130,46 @@ func reset(delete_file: bool = false) -> void:
 	_series_done.clear()
 	if delete_file and FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	_refresh_debug_overlay()
+
+# ── Дебаг-оверлей ELO ─────────────────────────────────────
+# CanvasLayer-ребёнок автозагрузки → живёт поверх любой сцены (мир и мини-игра),
+# не исчезает при переключении экранов SceneRouter. Не ловит клики (дебаг).
+func _make_debug_overlay() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 200                      # поверх всего, вкл. fade роутера
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.offset_left = 8.0
+	panel.offset_top = 8.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.0, 0.0, 0.0, 0.55)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 6.0
+	sb.content_margin_bottom = 6.0
+	panel.add_theme_stylebox_override("panel", sb)
+	layer.add_child(panel)
+	_dbg_label = Label.new()
+	_dbg_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dbg_label.add_theme_font_size_override("font_size", 14)
+	_dbg_label.add_theme_color_override("font_color", Color(0.6, 0.95, 0.6))
+	panel.add_child(_dbg_label)
+
+# Перестраиваем текст оверлея: по навыку — рейтинг, число серий и лимит времени.
+func _refresh_debug_overlay() -> void:
+	if _dbg_label == null:
+		return
+	var lines: PackedStringArray = ["ELO (debug)"]
+	var skills: Array = _ratings.keys()
+	skills.sort()
+	if skills.is_empty():
+		lines.append("  (no series yet)")
+	for s in skills:
+		var r: float = get_rating(s)
+		var tl: float = time_limit_for_rating(r)
+		var timer_txt: String = ("%.1fs" % tl) if tl > 0.0 else "off"
+		lines.append("  %s: %d  (n=%d, t=%s)" % [s, roundi(r), series_done(s), timer_txt])
+	_dbg_label.text = "\n".join(lines)
