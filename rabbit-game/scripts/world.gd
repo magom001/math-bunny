@@ -21,6 +21,12 @@ func _ready() -> void:
 		var grass := get_node_or_null("Grass")
 		if grass and grass.has_method("generate"):
 			grass.generate(terrain)
+		# Каменоломня (бывший куб): подсветка-пульс при подходе кролика и вход
+		# в мини-игру. Передаём ей ссылку на кролика. ДО toon-прохода — она
+		# сама встаёт в группу no_toon и ставит свой прозрачный материал.
+		var quarry := get_node_or_null("Quarry")
+		if quarry and quarry.has_method("setup"):
+			quarry.setup(get_node_or_null("Player"))
 		# Невидимая ограда вокруг воды (ДО запекания навигации).
 		_add_water_barrier(terrain)
 	# Синхронное запекание один раз при старте (false = не в отдельном потоке,
@@ -35,7 +41,7 @@ func _snap_obstacles_to_terrain() -> void:
 	var terrain := nav_region.get_node_or_null("Terrain")
 	if terrain == null or not terrain.has_method("height_at"):
 		return
-	var obstacle := nav_region.get_node_or_null("Obstacle")
+	var obstacle := get_node_or_null("Quarry")
 	if obstacle == null or not (obstacle is Node3D):
 		return
 	var o := obstacle as Node3D

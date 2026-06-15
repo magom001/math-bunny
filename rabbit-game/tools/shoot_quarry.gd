@@ -1,0 +1,59 @@
+extends SceneTree
+# Сервисный рендер для проверки каменоломни и экрана мини-игры.
+# MODE=world (по умолчанию): кролик у каменоломни, куб полупрозрачно пульсирует.
+# MODE=minigame: экран-заглушка мини-игры.
+# Запуск ОКОННЫЙ (без --headless): SHOT_PATH=/tmp/x.png godot --path . -s res://tools/shoot_quarry.gd
+
+func _initialize() -> void:
+	var mode := OS.get_environment("MODE")
+	if mode == "minigame":
+		var s: Node = load("res://scenes/minigames/minigame_mock.tscn").instantiate()
+		root.add_child(s)
+		_shoot_ui(s)
+	else:
+		var w: Node = load("res://scenes/world.tscn").instantiate()
+		root.add_child(w)
+		_shoot_world(w)
+
+func _shoot_ui(s: Node) -> void:
+	# _ready() сцены уже отработал к этому кадру → @onready заполнены, можно setup.
+	await process_frame
+	if s.has_method("setup"):
+		s.setup({"title_key": "MINIGAME_STONE_TITLE", "color": Color(0.16, 0.20, 0.28)})
+	for _i in range(24):
+		await process_frame
+	_save("/tmp/minigame.png")
+	quit()
+
+func _shoot_world(w: Node) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 48.0
+	root.add_child(cam)
+	for _i in range(24):
+		await process_frame
+	var player: Node3D = w.get_node_or_null("Player")
+	var quarry: Node3D = w.get_node_or_null("Quarry")
+	if player and quarry:
+		# Ставим кролика в зону «near» (пульс), но вне «enter» — без перехода.
+		var q := quarry.global_position
+		player.global_position = q + Vector3(2.7, 0.0, 2.7)   # ~3.8 м
+	# Несколько кадров, чтобы пульс прозрачности «раскачался».
+	for _j in range(18):
+		await process_frame
+	if quarry:
+		var q := quarry.global_position
+		cam.global_position = q + Vector3(5.5, 4.0, 5.5)
+		cam.look_at(q, Vector3.UP)
+		cam.current = true
+	for _k in range(8):
+		await process_frame
+	_save("/tmp/quarry.png")
+	quit()
+
+func _save(default_path: String) -> void:
+	var path := OS.get_environment("SHOT_PATH")
+	if path == "":
+		path = default_path
+	var img := root.get_viewport().get_texture().get_image()
+	var err := img.save_png(path)
+	print("SHOOT_RESULT=", "ok" if err == OK else err, " ", path)

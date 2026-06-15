@@ -14,6 +14,11 @@ config/name="Rabbit World"
 run/main_scene="res://scenes/world.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 
+[autoload]
+
+MinigameRegistry="*res://scripts/minigame_registry.gd"
+SceneRouter="*res://scripts/scene_router.gd"
+
 [display]
 
 window/size/viewport_width=1600
@@ -23,6 +28,10 @@ window/size/resizable=true
 window/dpi/allow_hidpi=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/ui.en.translation", "res://locale/ui.ru.translation")
 
 [input]
 

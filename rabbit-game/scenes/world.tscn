@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="4_terrain"]
 [ext_resource type="Script" path="res://scripts/pond.gd" id="5_pond"]
 [ext_resource type="Script" path="res://scripts/grass.gd" id="6_grass"]
+[ext_resource type="Script" path="res://scripts/quarry.gd" id="7_quarry"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.35, 0.58, 0.85, 1)
@@ -42,15 +43,12 @@ height = 2.0
 size = Vector3(1.1, 2.0, 2.7)
 
 [sub_resource type="StandardMaterial3D" id="ObstacleMat"]
-albedo_color = Color(0.82, 0.45, 0.22, 1)
-roughness = 0.85
+albedo_color = Color(0.55, 0.57, 0.62, 1)
+roughness = 0.95
 
 [sub_resource type="BoxMesh" id="ObstacleMesh"]
 size = Vector3(2, 2, 2)
 material = SubResource("ObstacleMat")
-
-[sub_resource type="BoxShape3D" id="ObstacleShape"]
-size = Vector3(2, 2, 2)
 
 [sub_resource type="NavigationMesh" id="NavMesh"]
 geometry_parsed_geometry_type = 1
@@ -87,14 +85,12 @@ navigation_mesh = SubResource("NavMesh")
 [node name="Terrain" type="StaticBody3D" parent="NavRegion"]
 script = ExtResource("4_terrain")
 
-[node name="Obstacle" type="StaticBody3D" parent="NavRegion"]
+[node name="Quarry" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -4)
+script = ExtResource("7_quarry")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavRegion/Obstacle"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Quarry"]
 mesh = SubResource("ObstacleMesh")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavRegion/Obstacle"]
-shape = SubResource("ObstacleShape")
 
 [node name="Waypoint" type="Node3D" parent="."]
 visible = false
