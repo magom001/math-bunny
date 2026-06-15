@@ -35,16 +35,16 @@
 
 | # | Файл (положить сюда) | Что это | Примерный габарит | Заметки |
 |---|---|---|---|---|
-| 1 | `rabbit-game/assets/world/quarry.glb` | Каменоломня | ~3×2×3 м | + заметный «вход», на него встаёт кролик |
-| 2 | `rabbit-game/assets/world/forest.glb` | Лес (точка добычи дерева) | ~4×4×4 м | можно кучку деревьев |
-| 3 | `rabbit-game/assets/house/house_s0_foundation.glb` | Дом, стадия 0 (фундамент) | основание ~4×4 м | колышки/контур на земле |
-| 4 | `rabbit-game/assets/house/house_s1_walls_low.glb` | Дом, стадия 1 (стены до половины) | h ~1.5 м | = фундамент + низ стен |
-| 5 | `rabbit-game/assets/house/house_s2_walls_high.glb` | Дом, стадия 2 (полные стены) | h ~3 м | + проём под окно |
-| 6 | `rabbit-game/assets/house/house_s3_window.glb` | Дом, стадия 3 (окно вставлено) | h ~3 м | |
-| 7 | `rabbit-game/assets/house/house_s4_roof.glb` | Дом, стадия 4 (крыша — дом готов) | h ~4 м | финальный вид |
-| 8 | `rabbit-game/assets/house/house_ghost.glb` | «Призрак» дома (полупрозрачный) | = стадия 4 | можно тот же меш, что s4 |
-| 9 | `rabbit-game/assets/resources/stone.glb` | Камень (иконка-объект) | ~0.4 м | мелкий, для UI/мира |
-| 10 | `rabbit-game/assets/resources/wood.glb` | Бревно (иконка-объект) | ~0.5 м | мелкий |
+| 1 | `game/assets/world/quarry.glb` | Каменоломня | ~3×2×3 м | + заметный «вход», на него встаёт кролик |
+| 2 | `game/assets/world/forest.glb` | Лес (точка добычи дерева) | ~4×4×4 м | можно кучку деревьев |
+| 3 | `game/assets/house/house_s0_foundation.glb` | Дом, стадия 0 (фундамент) | основание ~4×4 м | колышки/контур на земле |
+| 4 | `game/assets/house/house_s1_walls_low.glb` | Дом, стадия 1 (стены до половины) | h ~1.5 м | = фундамент + низ стен |
+| 5 | `game/assets/house/house_s2_walls_high.glb` | Дом, стадия 2 (полные стены) | h ~3 м | + проём под окно |
+| 6 | `game/assets/house/house_s3_window.glb` | Дом, стадия 3 (окно вставлено) | h ~3 м | |
+| 7 | `game/assets/house/house_s4_roof.glb` | Дом, стадия 4 (крыша — дом готов) | h ~4 м | финальный вид |
+| 8 | `game/assets/house/house_ghost.glb` | «Призрак» дома (полупрозрачный) | = стадия 4 | можно тот же меш, что s4 |
+| 9 | `game/assets/resources/stone.glb` | Камень (иконка-объект) | ~0.4 м | мелкий, для UI/мира |
+| 10 | `game/assets/resources/wood.glb` | Бревно (иконка-объект) | ~0.5 м | мелкий |
 
 **Совет по экономии работы:** модели стадий дома (#3–#7) лепи инкрементально — каждая
 следующая = предыдущая + новые части (один и тот же origin/масштаб). `house_ghost`
@@ -59,7 +59,7 @@
 ## Структура файлов (что создаём)
 
 ```
-rabbit-game/
+game/
   project.godot                         # + [autoload], + input "interact"
   scripts/
     autoload/
@@ -105,7 +105,7 @@ rabbit-game/
 ```bash
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
-PROJ="/Users/magom001/Documents/projects/math-tutor/rabbit-game"
+PROJ="/Users/magom001/Documents/projects/math-tutor/game"
 "$GODOT" --headless --path "$PROJ" -s res://tools/test_ИМЯ.gd ; echo "exit=$?"
 ```
 
@@ -132,27 +132,27 @@ func _done(name: String) -> void:
 ### Task 0: Папки и регистрация autoload
 
 **Files:**
-- Create: `rabbit-game/scripts/autoload/game_state.gd` (заглушка)
-- Create: `rabbit-game/scripts/autoload/puzzle_registry.gd` (заглушка)
-- Create: `rabbit-game/scripts/autoload/scene_router.gd` (заглушка)
-- Modify: `rabbit-game/project.godot` (+ `[autoload]`, + input `interact`)
+- Create: `game/scripts/autoload/game_state.gd` (заглушка)
+- Create: `game/scripts/autoload/puzzle_registry.gd` (заглушка)
+- Create: `game/scripts/autoload/scene_router.gd` (заглушка)
+- Modify: `game/project.godot` (+ `[autoload]`, + input `interact`)
 
 - [ ] **Step 1: Создать заглушки autoload**
 
-`rabbit-game/scripts/autoload/game_state.gd`:
+`game/scripts/autoload/game_state.gd`:
 ```gdscript
 extends Node
 # Глобальное состояние игры (инвентарь, рейтинги, навыки, дом) + сохранение.
 # Заполняется в Phase 1.
 ```
 
-`rabbit-game/scripts/autoload/puzzle_registry.gd`:
+`game/scripts/autoload/puzzle_registry.gd`:
 ```gdscript
 extends Node
 # Реестр типов задач + случайный выбор. Заполняется в Phase 2.
 ```
 
-`rabbit-game/scripts/autoload/scene_router.gd`:
+`game/scripts/autoload/scene_router.gd`:
 ```gdscript
 extends Node
 # Переключение экранов мир ⇄ задачка. Заполняется в Phase 3.
@@ -160,7 +160,7 @@ extends Node
 
 - [ ] **Step 2: Зарегистрировать autoload и input в project.godot**
 
-В `rabbit-game/project.godot` добавить секцию `[autoload]` ПЕРЕД `[input]` и действие
+В `game/project.godot` добавить секцию `[autoload]` ПЕРЕД `[input]` и действие
 `interact` ВНУТРИ `[input]` (рядом с move_*):
 ```ini
 [autoload]
@@ -184,14 +184,14 @@ Run:
 ```bash
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
-PROJ="/Users/magom001/Documents/projects/math-tutor/rabbit-game"
+PROJ="/Users/magom001/Documents/projects/math-tutor/game"
 "$GODOT" --headless --path "$PROJ" --import ; echo "exit=$?"
 ```
 Expected: `exit=0`, в выводе нет `SCRIPT ERROR`.
 
 - [ ] **Step 4: Commit**
 ```bash
-git add rabbit-game/scripts/autoload rabbit-game/project.godot
+git add game/scripts/autoload game/project.godot
 git commit -m "feat(core): каркас autoload (GameState/PuzzleRegistry/SceneRouter) + input interact"
 ```
 
@@ -202,12 +202,12 @@ git commit -m "feat(core): каркас autoload (GameState/PuzzleRegistry/Scene
 ### Task 1: ELO-математика
 
 **Files:**
-- Create: `rabbit-game/scripts/data/elo.gd`
-- Test: `rabbit-game/tools/test_elo.gd`
+- Create: `game/scripts/data/elo.gd`
+- Test: `game/tools/test_elo.gd`
 
 - [ ] **Step 1: Написать падающий тест**
 
-`rabbit-game/tools/test_elo.gd`:
+`game/tools/test_elo.gd`:
 ```gdscript
 extends SceneTree
 const Elo = preload("res://scripts/data/elo.gd")
@@ -243,7 +243,7 @@ Expected: ошибка загрузки `elo.gd` (файла нет) или `FAI
 
 - [ ] **Step 3: Реализовать elo.gd**
 
-`rabbit-game/scripts/data/elo.gd`:
+`game/scripts/data/elo.gd`:
 ```gdscript
 class_name Elo
 # Чистая ELO-математика (без состояния). Используется для адаптации сложности.
@@ -268,7 +268,7 @@ Expected: `OK test_elo`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/data/elo.gd rabbit-game/tools/test_elo.gd
+git add game/scripts/data/elo.gd game/tools/test_elo.gd
 git commit -m "feat(elo): чистая ELO-математика + тест"
 ```
 
@@ -277,12 +277,12 @@ git commit -m "feat(elo): чистая ELO-математика + тест"
 ### Task 2: Данные карты навыков
 
 **Files:**
-- Create: `rabbit-game/scripts/data/skill_tree.gd`
+- Create: `game/scripts/data/skill_tree.gd`
 - (тест — внутри Task 4, где используется promote)
 
 - [ ] **Step 1: Реализовать skill_tree.gd**
 
-`rabbit-game/scripts/data/skill_tree.gd`:
+`game/scripts/data/skill_tree.gd`:
 ```gdscript
 class_name SkillTree
 # Карта навыков: узлы с потолком ELO и цепочкой переходов.
@@ -317,7 +317,7 @@ Expected: `exit=0`, нет `SCRIPT ERROR`.
 
 - [ ] **Step 3: Commit**
 ```bash
-git add rabbit-game/scripts/data/skill_tree.gd
+git add game/scripts/data/skill_tree.gd
 git commit -m "feat(skills): данные карты навыков (узлы/потолки/цепочка)"
 ```
 
@@ -326,12 +326,12 @@ git commit -m "feat(skills): данные карты навыков (узлы/п
 ### Task 3: Инвентарь в GameState (TDD)
 
 **Files:**
-- Modify: `rabbit-game/scripts/autoload/game_state.gd`
-- Test: `rabbit-game/tools/test_inventory.gd`
+- Modify: `game/scripts/autoload/game_state.gd`
+- Test: `game/tools/test_inventory.gd`
 
 - [ ] **Step 1: Написать падающий тест**
 
-`rabbit-game/tools/test_inventory.gd`:
+`game/tools/test_inventory.gd`:
 ```gdscript
 extends SceneTree
 var _failed := false
@@ -365,7 +365,7 @@ Expected: `FAIL`/ошибка (методов нет), `exit=1`.
 
 - [ ] **Step 3: Реализовать инвентарь в game_state.gd**
 
-Заменить содержимое `rabbit-game/scripts/autoload/game_state.gd`:
+Заменить содержимое `game/scripts/autoload/game_state.gd`:
 ```gdscript
 extends Node
 # Глобальное состояние игры: инвентарь, рейтинги навыков, прогресс навыков, дом.
@@ -420,7 +420,7 @@ Expected: `OK test_inventory`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/autoload/game_state.gd rabbit-game/tools/test_inventory.gd
+git add game/scripts/autoload/game_state.gd game/tools/test_inventory.gd
 git commit -m "feat(state): инвентарь в GameState (add/has/spend) + тест"
 ```
 
@@ -429,12 +429,12 @@ git commit -m "feat(state): инвентарь в GameState (add/has/spend) + т
 ### Task 4: Рейтинги, результат серии и promote (TDD)
 
 **Files:**
-- Modify: `rabbit-game/scripts/autoload/game_state.gd`
-- Test: `rabbit-game/tools/test_skill_promote.gd`
+- Modify: `game/scripts/autoload/game_state.gd`
+- Test: `game/tools/test_skill_promote.gd`
 
 - [ ] **Step 1: Написать падающий тест**
 
-`rabbit-game/tools/test_skill_promote.gd`:
+`game/tools/test_skill_promote.gd`:
 ```gdscript
 extends SceneTree
 var _failed := false
@@ -471,7 +471,7 @@ Expected: `FAIL`/ошибка, `exit=1`.
 
 - [ ] **Step 3: Реализовать рейтинги/record_result/resolve в game_state.gd**
 
-Добавить в `rabbit-game/scripts/autoload/game_state.gd` ПЕРЕД блоком `# ── Сброс`:
+Добавить в `game/scripts/autoload/game_state.gd` ПЕРЕД блоком `# ── Сброс`:
 ```gdscript
 # ── Рейтинги и прогресс навыков ──────────────────────────────────────
 func get_rating(skill_id: String) -> float:
@@ -531,7 +531,7 @@ Expected: `OK test_skill_promote`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/autoload/game_state.gd rabbit-game/tools/test_skill_promote.gd
+git add game/scripts/autoload/game_state.gd game/tools/test_skill_promote.gd
 git commit -m "feat(state): рейтинги, record_result и promote по потолку + тест"
 ```
 
@@ -540,12 +540,12 @@ git commit -m "feat(state): рейтинги, record_result и promote по по
 ### Task 5: Прогресс дома + сохранение/загрузка (TDD)
 
 **Files:**
-- Modify: `rabbit-game/scripts/autoload/game_state.gd`
-- Test: `rabbit-game/tools/test_game_state_save.gd`
+- Modify: `game/scripts/autoload/game_state.gd`
+- Test: `game/tools/test_game_state_save.gd`
 
 - [ ] **Step 1: Написать падающий тест**
 
-`rabbit-game/tools/test_game_state_save.gd`:
+`game/tools/test_game_state_save.gd`:
 ```gdscript
 extends SceneTree
 var _failed := false
@@ -584,7 +584,7 @@ Expected: `FAIL`/ошибка (нет методов дома/сейва), `exit
 
 - [ ] **Step 3: Реализовать дом + save/load в game_state.gd**
 
-Добавить в `rabbit-game/scripts/autoload/game_state.gd` методы дома и сериализацию
+Добавить в `game/scripts/autoload/game_state.gd` методы дома и сериализацию
 (после блока навыков, перед `reset()`):
 ```gdscript
 # ── Дом (стройка по стадиям) ─────────────────────────────────────────
@@ -646,7 +646,7 @@ Expected: `OK test_game_state_save`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/autoload/game_state.gd rabbit-game/tools/test_game_state_save.gd
+git add game/scripts/autoload/game_state.gd game/tools/test_game_state_save.gd
 git commit -m "feat(state): прогресс дома + save/load JSON в user:// + тест"
 ```
 
@@ -657,12 +657,12 @@ git commit -m "feat(state): прогресс дома + save/load JSON в user:/
 ### Task 6: Чистая логика «Сделай круглое» (TDD)
 
 **Files:**
-- Create: `rabbit-game/scripts/puzzles/make_round_logic.gd`
-- Test: `rabbit-game/tools/test_make_round_logic.gd`
+- Create: `game/scripts/puzzles/make_round_logic.gd`
+- Test: `game/tools/test_make_round_logic.gd`
 
 - [ ] **Step 1: Написать падающий тест**
 
-`rabbit-game/tools/test_make_round_logic.gd`:
+`game/tools/test_make_round_logic.gd`:
 ```gdscript
 extends SceneTree
 const L = preload("res://scripts/puzzles/make_round_logic.gd")
@@ -709,7 +709,7 @@ Expected: ошибка загрузки (файла нет), `exit=1`.
 
 - [ ] **Step 3: Реализовать make_round_logic.gd**
 
-`rabbit-game/scripts/puzzles/make_round_logic.gd`:
+`game/scripts/puzzles/make_round_logic.gd`:
 ```gdscript
 class_name MakeRoundLogic
 # Чистая логика задачки «Сделай круглое» (number bonds). Без UI и состояния —
@@ -756,7 +756,7 @@ Expected: `OK test_make_round_logic`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/puzzles/make_round_logic.gd rabbit-game/tools/test_make_round_logic.gd
+git add game/scripts/puzzles/make_round_logic.gd game/tools/test_make_round_logic.gd
 git commit -m "feat(puzzle): чистая логика «Сделай круглое» (генерация/варианты/счёт) + тест"
 ```
 
@@ -765,14 +765,14 @@ git commit -m "feat(puzzle): чистая логика «Сделай кругл
 ### Task 7: Дескриптор типа задачи + реестр (TDD)
 
 **Files:**
-- Create: `rabbit-game/scripts/puzzles/puzzle_type.gd`
-- Modify: `rabbit-game/scripts/autoload/puzzle_registry.gd`
-- Modify: `rabbit-game/scripts/puzzles/make_round.gd` (только static `build_config`; полный контроллер — Task 8)
-- Test: `rabbit-game/tools/test_puzzle_registry.gd`
+- Create: `game/scripts/puzzles/puzzle_type.gd`
+- Modify: `game/scripts/autoload/puzzle_registry.gd`
+- Modify: `game/scripts/puzzles/make_round.gd` (только static `build_config`; полный контроллер — Task 8)
+- Test: `game/tools/test_puzzle_registry.gd`
 
 - [ ] **Step 1: Написать падающий тест**
 
-`rabbit-game/tools/test_puzzle_registry.gd`:
+`game/tools/test_puzzle_registry.gd`:
 ```gdscript
 extends SceneTree
 var _failed := false
@@ -811,7 +811,7 @@ Expected: ошибка/`FAIL`, `exit=1`.
 
 - [ ] **Step 3: Реализовать puzzle_type.gd, build_config и реестр**
 
-`rabbit-game/scripts/puzzles/puzzle_type.gd`:
+`game/scripts/puzzles/puzzle_type.gd`:
 ```gdscript
 class_name PuzzleType
 extends RefCounted
@@ -830,7 +830,7 @@ func _init(p_id: String, p_scene: String, p_skills: Array[String], p_build: Call
 	build_config = p_build
 ```
 
-`rabbit-game/scripts/puzzles/make_round.gd` (на этом шаге — только static `build_config`;
+`game/scripts/puzzles/make_round.gd` (на этом шаге — только static `build_config`;
 узловую часть допишем в Task 8). Создать файл с временным `extends Node`:
 ```gdscript
 extends Node
@@ -856,7 +856,7 @@ static func build_config(skill_id: String, rating: float) -> Dictionary:
 	}
 ```
 
-Заменить содержимое `rabbit-game/scripts/autoload/puzzle_registry.gd`:
+Заменить содержимое `game/scripts/autoload/puzzle_registry.gd`:
 ```gdscript
 extends Node
 # Реестр типов задач + случайный выбор по навыку.
@@ -900,7 +900,7 @@ Expected: `OK test_puzzle_registry`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/puzzles/puzzle_type.gd rabbit-game/scripts/puzzles/make_round.gd rabbit-game/scripts/autoload/puzzle_registry.gd rabbit-game/tools/test_puzzle_registry.gd
+git add game/scripts/puzzles/puzzle_type.gd game/scripts/puzzles/make_round.gd game/scripts/autoload/puzzle_registry.gd game/tools/test_puzzle_registry.gd
 git commit -m "feat(puzzle): PuzzleType + реестр + build_config (цель 10/20 по навыку) + тест"
 ```
 
@@ -909,14 +909,14 @@ git commit -m "feat(puzzle): PuzzleType + реестр + build_config (цель 
 ### Task 8: Сцена задачки «Сделай круглое» (орто-камера)
 
 **Files:**
-- Modify: `rabbit-game/scripts/puzzles/make_round.gd` (узловой контроллер)
-- Create: `rabbit-game/scenes/puzzles/make_round.tscn`
-- Test: `rabbit-game/tools/test_make_round_scene.gd`
+- Modify: `game/scripts/puzzles/make_round.gd` (узловой контроллер)
+- Create: `game/scenes/puzzles/make_round.tscn`
+- Test: `game/tools/test_make_round_scene.gd`
 
 - [ ] **Step 1: Дописать контроллер сцены в make_round.gd**
 
 Заменить `extends Node` на `extends Node3D` и добавить узловую логику. Полное
-содержимое `rabbit-game/scripts/puzzles/make_round.gd`:
+содержимое `game/scripts/puzzles/make_round.gd`:
 ```gdscript
 extends Node3D
 class_name MakeRound
@@ -1002,7 +1002,7 @@ func _emit_result() -> void:
 
 - [ ] **Step 2: Создать сцену make_round.tscn**
 
-`rabbit-game/scenes/puzzles/make_round.tscn` — корень `Node3D` со скриптом, орто-камера
+`game/scenes/puzzles/make_round.tscn` — корень `Node3D` со скриптом, орто-камера
 и слой UI. Содержимое файла:
 ```
 [gd_scene load_steps=3 format=3 uid="uid://bmakeround0001"]
@@ -1044,7 +1044,7 @@ theme_override_constants/separation = 24
 
 - [ ] **Step 3: Написать тест сцены (отвечаем через метод answer)**
 
-`rabbit-game/tools/test_make_round_scene.gd`:
+`game/tools/test_make_round_scene.gd`:
 ```gdscript
 extends SceneTree
 var _failed := false
@@ -1088,7 +1088,7 @@ Expected: `OK test_make_round_scene`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/puzzles/make_round.gd rabbit-game/scenes/puzzles/make_round.tscn rabbit-game/tools/test_make_round_scene.gd
+git add game/scripts/puzzles/make_round.gd game/scenes/puzzles/make_round.tscn game/tools/test_make_round_scene.gd
 git commit -m "feat(puzzle): сцена «Сделай круглое» (орто-камера) + тест прохождения серии"
 ```
 
@@ -1102,11 +1102,11 @@ git commit -m "feat(puzzle): сцена «Сделай круглое» (орт�
 > оставить только коммит-проверку.
 
 **Files:**
-- Create: `rabbit-game/scripts/data/house_stages.gd`
+- Create: `game/scripts/data/house_stages.gd`
 
 - [ ] **Step 1: Реализовать house_stages.gd**
 
-`rabbit-game/scripts/data/house_stages.gd`:
+`game/scripts/data/house_stages.gd`:
 ```gdscript
 class_name HouseStages
 # Данные стройки дома: упорядоченные стадии, каждая = модель + рецепт (BOM).
@@ -1129,7 +1129,7 @@ Expected: `exit=0`, нет ошибок.
 
 - [ ] **Step 3: Commit**
 ```bash
-git add rabbit-game/scripts/data/house_stages.gd
+git add game/scripts/data/house_stages.gd
 git commit -m "feat(build): данные стадий дома (модель + BOM-рецепт)"
 ```
 
@@ -1138,12 +1138,12 @@ git commit -m "feat(build): данные стадий дома (модель + B
 ### Task 10: SceneRouter (мир прячем, задачку показываем)
 
 **Files:**
-- Modify: `rabbit-game/scripts/autoload/scene_router.gd`
-- Test: `rabbit-game/tools/test_full_loop.gd` (создаём здесь, расширяем в Task 13)
+- Modify: `game/scripts/autoload/scene_router.gd`
+- Test: `game/tools/test_full_loop.gd` (создаём здесь, расширяем в Task 13)
 
 - [ ] **Step 1: Реализовать scene_router.gd**
 
-`rabbit-game/scripts/autoload/scene_router.gd`:
+`game/scripts/autoload/scene_router.gd`:
 ```gdscript
 extends Node
 # Переключение экранов: мир ⇄ задачка. Мир не выгружается, а прячется и
@@ -1196,7 +1196,7 @@ func _on_puzzle_finished(result: Dictionary) -> void:
 
 - [ ] **Step 2: Создать интеграционный тест полного цикла (минимальный)**
 
-`rabbit-game/tools/test_full_loop.gd`:
+`game/tools/test_full_loop.gd`:
 ```gdscript
 extends SceneTree
 # Прогон цикла через autoload: открыть задачку из «точки», ответить, получить ресурс.
@@ -1249,7 +1249,7 @@ Expected: `OK test_full_loop`, `exit=0`.
 
 - [ ] **Step 4: Commit**
 ```bash
-git add rabbit-game/scripts/autoload/scene_router.gd rabbit-game/tools/test_full_loop.gd
+git add game/scripts/autoload/scene_router.gd game/tools/test_full_loop.gd
 git commit -m "feat(router): SceneRouter мир⇄задачка + интеграционный тест цикла"
 ```
 
@@ -1258,11 +1258,11 @@ git commit -m "feat(router): SceneRouter мир⇄задачка + интегр�
 ### Task 11: Точка добычи (ExtractionPoint)
 
 **Files:**
-- Create: `rabbit-game/scripts/world/extraction_point.gd`
+- Create: `game/scripts/world/extraction_point.gd`
 
 - [ ] **Step 1: Реализовать extraction_point.gd**
 
-`rabbit-game/scripts/world/extraction_point.gd`:
+`game/scripts/world/extraction_point.gd`:
 ```gdscript
 extends Area3D
 class_name ExtractionPoint
@@ -1312,7 +1312,7 @@ Expected: `exit=0`.
 
 - [ ] **Step 3: Commit**
 ```bash
-git add rabbit-game/scripts/world/extraction_point.gd
+git add game/scripts/world/extraction_point.gd
 git commit -m "feat(world): ExtractionPoint — локация задаёт ресурс+кол-во, награда после задачки"
 ```
 
@@ -1321,12 +1321,12 @@ git commit -m "feat(world): ExtractionPoint — локация задаёт ре
 ### Task 12: Ghost-объект дома (стройка по стадиям)
 
 **Files:**
-- Create: `rabbit-game/scripts/world/build_ghost.gd`
-- Test: `rabbit-game/tools/test_build_ghost.gd`
+- Create: `game/scripts/world/build_ghost.gd`
+- Test: `game/tools/test_build_ghost.gd`
 
 - [ ] **Step 1: Написать падающий тест (логика достройки без сцены)**
 
-`rabbit-game/tools/test_build_ghost.gd`:
+`game/tools/test_build_ghost.gd`:
 ```gdscript
 extends SceneTree
 var _failed := false
@@ -1362,7 +1362,7 @@ Expected: ошибка/`FAIL`, `exit=1`.
 
 - [ ] **Step 3: Реализовать build_ghost.gd**
 
-`rabbit-game/scripts/world/build_ghost.gd`:
+`game/scripts/world/build_ghost.gd`:
 ```gdscript
 extends Node3D
 class_name BuildGhost
@@ -1460,7 +1460,7 @@ Expected: `OK test_build_ghost`, `exit=0`.
 
 - [ ] **Step 5: Commit**
 ```bash
-git add rabbit-game/scripts/world/build_ghost.gd rabbit-game/tools/test_build_ghost.gd
+git add game/scripts/world/build_ghost.gd game/tools/test_build_ghost.gd
 git commit -m "feat(build): ghost-объект дома (стадии/рецепты/достройка) + тест"
 ```
 
@@ -1471,12 +1471,12 @@ git commit -m "feat(build): ghost-объект дома (стадии/рецеп
 ### Task 13: HUD инвентаря
 
 **Files:**
-- Create: `rabbit-game/scripts/ui/inventory_ui.gd`
-- Create: `rabbit-game/scenes/ui/inventory_ui.tscn`
+- Create: `game/scripts/ui/inventory_ui.gd`
+- Create: `game/scenes/ui/inventory_ui.tscn`
 
 - [ ] **Step 1: Реализовать inventory_ui.gd**
 
-`rabbit-game/scripts/ui/inventory_ui.gd`:
+`game/scripts/ui/inventory_ui.gd`:
 ```gdscript
 extends CanvasLayer
 # Простой HUD: показывает количество ресурсов. Слушает GameState.inventory_changed.
@@ -1496,7 +1496,7 @@ func _refresh() -> void:
 
 - [ ] **Step 2: Создать сцену inventory_ui.tscn**
 
-`rabbit-game/scenes/ui/inventory_ui.tscn`:
+`game/scenes/ui/inventory_ui.tscn`:
 ```
 [gd_scene load_steps=2 format=3 uid="uid://binvui000001"]
 
@@ -1523,7 +1523,7 @@ Expected: `exit=0`.
 
 - [ ] **Step 4: Commit**
 ```bash
-git add rabbit-game/scripts/ui/inventory_ui.gd rabbit-game/scenes/ui/inventory_ui.tscn
+git add game/scripts/ui/inventory_ui.gd game/scenes/ui/inventory_ui.tscn
 git commit -m "feat(ui): HUD инвентаря, реактивный к GameState"
 ```
 
@@ -1532,11 +1532,11 @@ git commit -m "feat(ui): HUD инвентаря, реактивный к GameSta
 ### Task 14: Взаимодействие игрока (action interact)
 
 **Files:**
-- Modify: `rabbit-game/scripts/player.gd`
+- Modify: `game/scripts/player.gd`
 
 - [ ] **Step 1: Добавить поиск ближайшего interactable и вызов interact**
 
-В `rabbit-game/scripts/player.gd` добавить экспортируемый радиус рядом с другими
+В `game/scripts/player.gd` добавить экспортируемый радиус рядом с другими
 `@export` (после `@export var arrive_distance...`):
 ```gdscript
 @export var interact_radius: float = 2.6   # на каком расстоянии можно «строить/копать»
@@ -1570,7 +1570,7 @@ Expected: `exit=0`, нет ошибок.
 
 - [ ] **Step 3: Commit**
 ```bash
-git add rabbit-game/scripts/player.gd
+git add game/scripts/player.gd
 git commit -m "feat(player): взаимодействие по клавише E с ближайшим interactable"
 ```
 
@@ -1579,12 +1579,12 @@ git commit -m "feat(player): взаимодействие по клавише E 
 ### Task 15: Разместить точки добычи, ghost дома и HUD в world.tscn
 
 **Files:**
-- Modify: `rabbit-game/scenes/world.tscn`
-- Modify: `rabbit-game/scripts/world.gd` (посадить объекты на террейн)
+- Modify: `game/scenes/world.tscn`
+- Modify: `game/scripts/world.gd` (посадить объекты на террейн)
 
 - [ ] **Step 1: Добавить узлы в world.tscn**
 
-В `rabbit-game/scenes/world.tscn` добавить ext_resource на скрипты и узлы под
+В `game/scenes/world.tscn` добавить ext_resource на скрипты и узлы под
 `NavRegion` (рядом с `Terrain`/`Obstacle`). Добавить ext_resource'ы в шапку:
 ```
 [ext_resource type="Script" path="res://scripts/world/extraction_point.gd" id="10_extract"]
@@ -1626,7 +1626,7 @@ script = ExtResource("11_ghost")
 
 - [ ] **Step 2: Посадить объекты на террейн в world.gd**
 
-В `rabbit-game/scripts/world.gd` метод `_snap_obstacles_to_terrain()` уже сажает куб.
+В `game/scripts/world.gd` метод `_snap_obstacles_to_terrain()` уже сажает куб.
 Обобщить: после строки, где сажается `Obstacle`, добавить посадку новых точек. Найти
 функцию `_snap_obstacles_to_terrain` и добавить в её конец:
 ```gdscript
@@ -1645,7 +1645,7 @@ Expected: `exit=0`, нет `SCRIPT ERROR`.
 
 - [ ] **Step 4: Commit**
 ```bash
-git add rabbit-game/scenes/world.tscn rabbit-game/scripts/world.gd
+git add game/scenes/world.tscn game/scripts/world.gd
 git commit -m "feat(world): каменоломня, лес, ghost дома и HUD инвентаря в сцене мира"
 ```
 
@@ -1656,11 +1656,11 @@ git commit -m "feat(world): каменоломня, лес, ghost дома и HU
 ### Task 16: Сквозной интеграционный тест (мир → задачка → ресурс → стройка)
 
 **Files:**
-- Modify: `rabbit-game/tools/test_full_loop.gd` (расширить до постройки стадии)
+- Modify: `game/tools/test_full_loop.gd` (расширить до постройки стадии)
 
 - [ ] **Step 1: Расширить тест: после добычи строим фундамент через ghost**
 
-Заменить тело `_run()` в `rabbit-game/tools/test_full_loop.gd` на версию, которая
+Заменить тело `_run()` в `game/tools/test_full_loop.gd` на версию, которая
 грузит реальную сцену мира, программно «копает» 20 раз на каменоломне и строит:
 ```gdscript
 func _run() -> void:
@@ -1715,7 +1715,7 @@ Expected: каждый печатает `OK test_<имя>`, ни одной ст
 
 - [ ] **Step 4: Commit**
 ```bash
-git add rabbit-game/tools/test_full_loop.gd
+git add game/tools/test_full_loop.gd
 git commit -m "test: сквозной цикл мир→задачка→ресурс→стройка фундамента"
 ```
 

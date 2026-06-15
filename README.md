@@ -1,7 +1,7 @@
 # 🐰 Math Bunny
 
 > A **non‑profit**, open educational game with an RPG twist — built to motivate
-> kids (~8 y.o.) to practise **mental math** because they *want* to, not because
+> kids to practise **mental math** because they *want* to, not because
 > they're told to.
 
 Math Bunny hides a proven teaching method inside a cozy 3D adventure. The child
@@ -81,18 +81,18 @@ map, multiple regions, more mini‑games, the build‑a‑home loop — is still
 ## Tech
 
 - **Engine:** [Godot 4.6](https://godotengine.org/) (Forward+), GDScript.
-- **Project:** [`rabbit-game/`](rabbit-game/)
+- **Project:** [`game/`](game/)
 - No external plugins or assets required to run the slice (geometry and shaders
   are generated/written in‑repo; the rabbit model is the one bundled asset).
 
 ### Run it
 
 1. Install [Godot 4.6+](https://godotengine.org/download).
-2. Open `rabbit-game/project.godot` in the editor and press **Play**, or from a
+2. Open `game/project.godot` in the editor and press **Play**, or from a
    terminal:
    ```bash
    # macOS example
-   /Applications/Godot.app/Contents/MacOS/Godot --path rabbit-game
+   /Applications/Godot.app/Contents/MacOS/Godot --path game
    ```
 
 ### Run the headless tests
@@ -102,9 +102,9 @@ headless test scenes:
 
 ```bash
 GODOT=/Applications/Godot.app/Contents/MacOS/Godot
-"$GODOT" --headless --path rabbit-game --import        # first time only
+"$GODOT" --headless --path game --import        # first time only
 for t in test_game_state test_number_bonds test_quarry test_world_visuals; do
-  "$GODOT" --headless --path rabbit-game res://tools/$t.tscn
+  "$GODOT" --headless --path game res://tools/$t.tscn
 done
 ```
 
@@ -118,7 +118,7 @@ Each prints `OK <name>` (exit 0) or `FAIL <name>` (exit 1).
 project.md          # the teaching methodology (the "why")
 ux-concept.md       # the full game/UX vision ("Mathlandia")
 docs/               # design specs, plans, screenshots
-rabbit-game/        # the Godot project (the playable slice)
+game/        # the Godot project (the playable slice)
   scripts/          # gameplay + autoloads (GameState, Palette, SceneRouter, …)
   scenes/           # world + mini‑game scenes
   shaders/          # toon / water / grass / outline shaders
