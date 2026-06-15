@@ -91,13 +91,17 @@ func _run() -> void:
 	_check(cur != null and cur.has_method("setup") and cur != world, "minigame is current scene")
 	_check(world.get_parent() == null, "world removed from tree during minigame")
 
-	# 7) Возврат: «Закончить» → мир снова текущая сцена.
-	await SceneRouter.return_to_world()
+	# 7) Завершение: задача эмитит finished → SceneRouter САМ возвращает в мир.
+	# (если у сцены вдруг нет сигнала — откатываемся на ручной возврат).
+	if cur.has_signal("finished"):
+		cur.emit_signal("finished", {"solved": true, "accuracy": 1.0, "speed_factor": 1.0, "skill_id": "test"})
+	else:
+		SceneRouter.return_to_world()
 	guard = 0
 	while SceneRouter._busy and guard < 240:
 		await tree.process_frame
 		guard += 1
-	_check(tree.current_scene == world, "world restored after return")
+	_check(tree.current_scene == world, "world restored after finished")
 
 	TranslationServer.set_locale(prev_locale)
 	print("DBG entries_ok=", ok_entries, " ru='", fin_ru, "' en='", fin_en,

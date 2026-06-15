@@ -55,10 +55,19 @@ func _go_to_minigame_def(def: Dictionary) -> void:
 	_minigame = packed.instantiate()
 	get_tree().root.add_child(_minigame)   # add_child вызовет _ready() мини-игры
 	get_tree().current_scene = _minigame
+	# Контракт задачи: если у сцены есть сигнал finished(result) — ловим его и сами
+	# возвращаемся в мир (в будущем здесь же запишем result в GameState: ELO/награда).
+	if _minigame.has_signal("finished"):
+		_minigame.finished.connect(_on_minigame_finished, CONNECT_ONE_SHOT)
 	if _minigame.has_method("setup"):
 		_minigame.setup(def)
 	await _fade_to(0.0)
 	_busy = false
+
+# Задача завершилась (серия пройдена или нажат «Стоп») → возвращаемся в мир.
+func _on_minigame_finished(_result: Dictionary) -> void:
+	# TODO (итерация 2): GameState.apply_puzzle_result(_result) — ELO и награда локации.
+	return_to_world()
 
 ## Возврат из мини-игры в сохранённый мир.
 func return_to_world() -> void:

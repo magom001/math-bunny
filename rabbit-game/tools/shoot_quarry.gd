@@ -1,13 +1,13 @@
 extends SceneTree
 # Сервисный рендер для проверки каменоломни и экрана мини-игры.
 # MODE=world (по умолчанию): кролик у каменоломни, куб полупрозрачно пульсирует.
-# MODE=minigame: экран-заглушка мини-игры.
+# MODE=minigame: экран мини-игры «Состав числа» (number bonds).
 # Запуск ОКОННЫЙ (без --headless): SHOT_PATH=/tmp/x.png godot --path . -s res://tools/shoot_quarry.gd
 
 func _initialize() -> void:
 	var mode := OS.get_environment("MODE")
 	if mode == "minigame":
-		var s: Node = load("res://scenes/minigames/minigame_mock.tscn").instantiate()
+		var s: Node = load("res://scenes/minigames/number_bonds.tscn").instantiate()
 		root.add_child(s)
 		_shoot_ui(s)
 	else:
@@ -19,9 +19,18 @@ func _shoot_ui(s: Node) -> void:
 	# _ready() сцены уже отработал к этому кадру → @onready заполнены, можно setup.
 	await process_frame
 	if s.has_method("setup"):
-		s.setup({"title_key": "MINIGAME_STONE_TITLE", "color": Color(0.16, 0.20, 0.28)})
+		s.setup({
+			"color": Color(0.12, 0.20, 0.22),
+			"config": {"target": 10, "series_length": 5, "options_count": 3,
+				"addend_min": 1, "addend_max": 9, "seed": 4},
+		})
 	for _i in range(24):
 		await process_frame
+	# По желанию: показать состояние «верно» (зелёный слот + похвала).
+	if OS.get_environment("PICK_CORRECT") == "1" and s.has_method("select_value"):
+		s.select_value(s._answer)
+		for _k in range(10):
+			await process_frame
 	_save("/tmp/minigame.png")
 	quit()
 
