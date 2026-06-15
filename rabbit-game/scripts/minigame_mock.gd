@@ -11,7 +11,9 @@ extends Control
 @onready var _finish: Button = $Center/VBox/FinishButton
 
 func _ready() -> void:
-	# Тексты — из ресурсов перевода (tr по ключу). Локаль задаётся проектом/ОС.
+	# Цвета — из дизайн-системы Palette (toon); тексты — из ресурсов перевода.
+	_bg.color = Palette.BG
+	_subtitle.modulate = Palette.INK_SOFT
 	_subtitle.text = tr("MINIGAME_PLACEHOLDER")
 	_finish.text = tr("MINIGAME_FINISH")
 	_finish.pressed.connect(_on_finish_pressed)

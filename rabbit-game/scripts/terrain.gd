@@ -16,11 +16,16 @@ extends StaticBody3D
 @export var pond_depth: float = 2.6     # насколько проседает дно
 @export var water_level: float = -0.9   # высота поверхности воды
 # Цвет по высоте: низины тёмнее, вершины светлее — это главная
-# подсказка рельефа (читается даже при плоском освещении).
+# подсказка рельефа (читается даже при плоском освещении). Канон — в Palette
+# (toon-зелёный), значения подставляются в _ready (один источник цвета).
 @export var grass_low: Color = Color(0.15, 0.33, 0.18, 1.0)   # низины
 @export var grass_high: Color = Color(0.48, 0.66, 0.33, 1.0)  # вершины
 
 func _ready() -> void:
+	# Цвета травы — из дизайн-системы Palette (единый toon-стиль мира).
+	grass_low = Palette.GRASS_DEEP
+	grass_high = Palette.GRASS
+
 	var noise := _make_noise()
 
 	var st := SurfaceTool.new()

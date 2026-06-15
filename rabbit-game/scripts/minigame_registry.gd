@@ -11,46 +11,51 @@ extends Node
 ## играбельную задачу. Новые типы задач добавляются записью сюда; SceneRouter
 ## и каменоломня менять не нужно.
 
-const MINIGAMES: Array[Dictionary] = [
-	{
-		"id": "number_bonds_10",
-		"title_key": "NB_TITLE",
-		"color": Color(0.12, 0.20, 0.22),
-		"scene_path": "res://scenes/minigames/number_bonds.tscn",
-		"config": {
-			"skill_id": "bonds-to-10",
-			"target": 10,
-			"series_length": 5,
-			"options_count": 3,
-			"addend_min": 1,
-			"addend_max": 9,
+# Список строим в _ready: фоновые цвета берём из дизайн-системы Palette,
+# поэтому в реестре нет «магических» цветовых литералов (один источник стиля).
+var _games: Array[Dictionary] = []
+
+func _ready() -> void:
+	_games = [
+		{
+			"id": "number_bonds_10",
+			"title_key": "NB_TITLE",
+			"color": Palette.BG,
+			"scene_path": "res://scenes/minigames/number_bonds.tscn",
+			"config": {
+				"skill_id": "bonds-to-10",
+				"target": 10,
+				"series_length": 5,
+				"options_count": 3,
+				"addend_min": 1,
+				"addend_max": 9,
+			},
 		},
-	},
-	{
-		"id": "number_bonds_20",
-		"title_key": "NB_TITLE",
-		"color": Color(0.18, 0.14, 0.22),
-		"scene_path": "res://scenes/minigames/number_bonds.tscn",
-		"config": {
-			"skill_id": "add-within-20",
-			"target": 20,
-			"series_length": 5,
-			"options_count": 4,
-			"addend_min": 11,
-			"addend_max": 19,
+		{
+			"id": "number_bonds_20",
+			"title_key": "NB_TITLE",
+			"color": Palette.BG_ALT,
+			"scene_path": "res://scenes/minigames/number_bonds.tscn",
+			"config": {
+				"skill_id": "add-within-20",
+				"target": 20,
+				"series_length": 5,
+				"options_count": 4,
+				"addend_min": 11,
+				"addend_max": 19,
+			},
 		},
-	},
-]
+	]
 
 ## Случайный выбор мини-игры. Возвращает копию словаря записи.
 func pick_random() -> Dictionary:
-	if MINIGAMES.is_empty():
+	if _games.is_empty():
 		return {}
-	return MINIGAMES[randi() % MINIGAMES.size()].duplicate()
+	return _games[randi() % _games.size()].duplicate(true)
 
 ## Выбор по id (на будущее: детерминированный запуск конкретной игры).
 func by_id(id: String) -> Dictionary:
-	for m in MINIGAMES:
+	for m in _games:
 		if m.get("id", "") == id:
-			return m.duplicate()
+			return m.duplicate(true)
 	return {}

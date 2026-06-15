@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://b8testnumberbonds01"]
+[gd_scene format=3 uid="uid://by3tc0ds3hski"]
 
 [ext_resource type="Script" path="res://tools/test_number_bonds.gd" id="1_test"]
 

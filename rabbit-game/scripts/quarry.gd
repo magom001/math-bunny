@@ -14,7 +14,7 @@ const TOON_TRANSPARENT := preload("res://shaders/toon_transparent.gdshader")
 @export var pulse_speed: float = 3.2     # скорость пульсации прозрачности
 @export var min_alpha: float = 0.30      # самый прозрачный момент пульса
 @export var max_alpha: float = 0.85      # самый плотный момент пульса
-@export var stone_color: Color = Color(0.55, 0.57, 0.62, 1.0)
+@export var stone_color: Color = Color(0.55, 0.57, 0.62, 1.0)  # канон — Palette.STONE
 
 var _player: Node3D = null
 var _mat: ShaderMaterial = null
@@ -26,6 +26,7 @@ var _t: float = 0.0
 func setup(player: Node3D) -> void:
 	_player = player
 	add_to_group("no_toon")              # свой материал, общий toon-проход не трогаем
+	stone_color = Palette.STONE          # цвет камня — из дизайн-системы
 	_mesh = _find_mesh(self)
 	if _mesh == null:
 		return

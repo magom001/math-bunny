@@ -165,7 +165,7 @@ func _on_correct() -> void:
 	_solved_count += 1
 	_total_solve_time += maxf(0.0, _now() - _example_t0)
 	_bond.set_values(_target, _addend, str(_answer), 1)
-	_feedback.modulate = Color(0.55, 0.9, 0.55)
+	_feedback.modulate = Palette.SUCCESS
 	_feedback.text = tr("NB_CORRECT")
 	_flash_bond()
 	await get_tree().create_timer(_feedback_delay).timeout
@@ -175,7 +175,7 @@ func _on_correct() -> void:
 func _on_wrong(v: int) -> void:
 	_attempts_this += 1
 	_bond.set_values(_target, _addend, str(v), -1)
-	_feedback.modulate = Color(0.96, 0.72, 0.5)
+	_feedback.modulate = Palette.WARNING
 	_feedback.text = tr("NB_HINT") % _target   # «сколько не хватает до T?»
 	await get_tree().create_timer(_wrong_delay).timeout
 	# Не наказываем: возвращаем пустой слот, ввод остаётся открытым.
@@ -185,7 +185,7 @@ func _on_wrong(v: int) -> void:
 func _advance() -> void:
 	_index += 1
 	if _index >= _series_length:
-		_feedback.modulate = Color(0.55, 0.9, 0.55)
+		_feedback.modulate = Palette.SUCCESS
 		_feedback.text = tr("NB_DONE")
 		await get_tree().create_timer(_done_delay).timeout
 		_finish(true)
