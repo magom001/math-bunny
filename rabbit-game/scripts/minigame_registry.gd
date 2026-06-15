@@ -25,7 +25,7 @@ func _ready() -> void:
 			"config": {
 				"skill_id": "bonds-to-10",
 				"target": 10,
-				"series_length": 5,
+				"series_length": 10,
 				"options_count": 3,
 				"addend_min": 1,
 				"addend_max": 9,
@@ -39,7 +39,7 @@ func _ready() -> void:
 			"config": {
 				"skill_id": "add-within-20",
 				"target": 20,
-				"series_length": 5,
+				"series_length": 10,
 				"options_count": 4,
 				"addend_min": 11,
 				"addend_max": 19,

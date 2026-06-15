@@ -28,7 +28,7 @@ const SPEED_REF_SEC := 6.0   # ориентир времени на пример
 # ── Конфиг сложности (build_config(rating) из реестра; здесь — значения) ──
 var _skill_id: String = "bonds-to-10"
 var _target: int = 10           # до какого числа дополняем
-var _series_length: int = 5     # сколько примеров в серии
+var _series_length: int = 10    # сколько примеров в серии
 var _options_count: int = 3     # сколько вариантов ответа
 var _addend_min: int = 1        # диапазон известной части A
 var _addend_max: int = 9

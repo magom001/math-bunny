@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://b8shootpalette01"]
+[gd_scene format=3 uid="uid://drite3651cniq"]
 
 [ext_resource type="Script" path="res://tools/shoot_palette.gd" id="1_pal"]
 
