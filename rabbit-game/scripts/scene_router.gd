@@ -55,8 +55,14 @@ func _go_to_minigame_def(def: Dictionary) -> void:
 	_minigame = packed.instantiate()
 	get_tree().root.add_child(_minigame)   # add_child вызовет _ready() мини-игры
 	get_tree().current_scene = _minigame
+	# Сложность из прогресса: лимит времени на пример выводим из рейтинга игрока
+	# по навыку задачи (низкий рейтинг → без таймера; выше → время сжимается).
+	var cfg: Dictionary = def.get("config", {})
+	if cfg.has("skill_id"):
+		cfg["time_limit"] = GameState.time_limit_for(cfg["skill_id"])
+		def["config"] = cfg
 	# Контракт задачи: если у сцены есть сигнал finished(result) — ловим его и сами
-	# возвращаемся в мир (в будущем здесь же запишем result в GameState: ELO/награда).
+	# возвращаемся в мир, передав результат в GameState (ELO).
 	if _minigame.has_signal("finished"):
 		_minigame.finished.connect(_on_minigame_finished, CONNECT_ONE_SHOT)
 	if _minigame.has_method("setup"):
@@ -64,9 +70,11 @@ func _go_to_minigame_def(def: Dictionary) -> void:
 	await _fade_to(0.0)
 	_busy = false
 
-# Задача завершилась (серия пройдена или нажат «Стоп») → возвращаемся в мир.
-func _on_minigame_finished(_result: Dictionary) -> void:
-	# TODO (итерация 2): GameState.apply_puzzle_result(_result) — ELO и награда локации.
+# Задача завершилась (серия пройдена или нажат «Стоп») → обновляем ELO и в мир.
+func _on_minigame_finished(result: Dictionary) -> void:
+	# Обновляем рейтинг игрока по навыку (меняется только при solved). Это же
+	# двигает лимит времени для следующего захода. TODO (итерация 2): награда локации.
+	GameState.apply_puzzle_result(result)
 	return_to_world()
 
 ## Возврат из мини-игры в сохранённый мир.

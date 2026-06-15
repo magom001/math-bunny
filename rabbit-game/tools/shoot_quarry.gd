@@ -18,14 +18,18 @@ func _initialize() -> void:
 func _shoot_ui(s: Node) -> void:
 	# _ready() сцены уже отработал к этому кадру → @onready заполнены, можно setup.
 	await process_frame
+	var cfg := {"target": 10, "series_length": 10, "options_count": 3,
+		"addend_min": 1, "addend_max": 9, "seed": 4}
+	# TIMED=1 → показать полоску-таймер (как на уровне с рейтингом выше порога).
+	if OS.get_environment("TIMED") == "1":
+		cfg["time_limit"] = 8.0
 	if s.has_method("setup"):
-		s.setup({
-			"color": Color(0.12, 0.20, 0.22),
-			"config": {"target": 10, "series_length": 5, "options_count": 3,
-				"addend_min": 1, "addend_max": 9, "seed": 4},
-		})
+		s.setup({"color": Color(0.12, 0.20, 0.22), "config": cfg})
 	for _i in range(24):
 		await process_frame
+	# Подъесть ~40% времени, чтобы полоска была частично заполнена на скриншоте.
+	if OS.get_environment("TIMED") == "1":
+		s._process(3.2)
 	# По желанию: показать состояние «верно» (зелёный слот + похвала).
 	if OS.get_environment("PICK_CORRECT") == "1" and s.has_method("select_value"):
 		s.select_value(s._answer)

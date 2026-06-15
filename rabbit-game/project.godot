@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.6", "Forward Plus")
 [autoload]
 
 Palette="*res://scripts/palette.gd"
+GameState="*res://scripts/game_state.gd"
 MinigameRegistry="*res://scripts/minigame_registry.gd"
 SceneRouter="*res://scripts/scene_router.gd"
 

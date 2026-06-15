@@ -71,8 +71,43 @@ func _run() -> void:
 	_check(g20._option_values.size() == 4, "target-20 options_count=4")
 	g20.queue_free()
 
+	# 5) Таймер (мягкий): без лимита — полоски нет; с лимитом — есть, истечение
+	#    помечается, но НЕ блокирует ввод и НЕ перескакивает; speed примера = 0.
+	var untimed: Node = packed.instantiate()
+	tree.root.add_child(untimed)
+	untimed.setup({"target": 10, "series_length": 1, "options_count": 3, "seed": 3,
+		"feedback_delay": 0.0, "wrong_delay": 0.0, "done_delay": 0.0})  # без time_limit
+	await tree.process_frame
+	_check(not untimed._timer_bar.visible, "no timer bar when untimed")
+	untimed.queue_free()
+
+	var timed: Node = packed.instantiate()
+	tree.root.add_child(timed)
+	var timed_res := {"emitted": false}
+	timed.finished.connect(func(r: Dictionary):
+		timed_res["emitted"] = true
+		timed_res.merge(r, true))
+	timed.setup({"target": 10, "series_length": 1, "options_count": 3, "seed": 3,
+		"time_limit": 5.0, "feedback_delay": 0.0, "wrong_delay": 0.0, "done_delay": 0.0})
+	await tree.process_frame
+	_check(timed._timer_bar.visible, "timer bar visible when timed")
+	# Форсируем истечение времени и проверяем мягкость.
+	timed._process(10.0)
+	_check(timed._timed_out_this, "timed out after exceeding limit")
+	_check(not timed._locked, "input NOT locked on timeout (soft)")
+	_check(timed._index == 0, "no auto-advance on timeout (soft)")
+	# Отвечаем верно ПОСЛЕ истечения → пример засчитан, но speed=0.
+	timed.select_value(timed._answer)
+	var tg := 0
+	while not timed_res["emitted"] and tg < 120:
+		await tree.process_frame
+		tg += 1
+	_check(timed_res.get("solved", false), "solved true after late-but-correct answer")
+	_check(abs(float(timed_res.get("speed_factor", 1.0))) < 0.001, "speed 0 when answered after timeout (got %s)" % timed_res.get("speed_factor"))
+	timed.queue_free()
+
 	print("DBG acc_all=", acc_all, " acc_err.accuracy=", snappedf(float(acc_err.get("accuracy", 0)), 0.01),
-		" stop_solved=", stop_res.get("solved"))
+		" stop_solved=", stop_res.get("solved"), " timed_speed=", timed_res.get("speed_factor"))
 	if _failed:
 		print("FAIL test_number_bonds"); tree.quit(1)
 	else:

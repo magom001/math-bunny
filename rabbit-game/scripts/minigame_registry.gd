@@ -24,6 +24,7 @@ func _ready() -> void:
 			"scene_path": "res://scenes/minigames/number_bonds.tscn",
 			"config": {
 				"skill_id": "bonds-to-10",
+				"task_rating": 1000,
 				"target": 10,
 				"series_length": 10,
 				"options_count": 3,
@@ -38,6 +39,7 @@ func _ready() -> void:
 			"scene_path": "res://scenes/minigames/number_bonds.tscn",
 			"config": {
 				"skill_id": "add-within-20",
+				"task_rating": 1300,
 				"target": 20,
 				"series_length": 10,
 				"options_count": 4,
