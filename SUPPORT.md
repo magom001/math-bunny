@@ -60,8 +60,8 @@ GDScript)** too.
 ## How to help
 
 1. **Read the vision first** so we're aligned:
-   - [project.md](project.md) — the teaching methodology (the "why").
-   - [ux-concept.md](ux-concept.md) — the full game/UX concept ("Mathlandia").
+   - [docs/project.md](docs/project.md) — the teaching methodology (the "why").
+   - [docs/ux-concept.md](docs/ux-concept.md) — the full game/UX concept ("Mathlandia").
    - [README.md](README.md) — current status & how to run the slice.
 2. **Reach out / start a conversation** — open a GitHub Issue describing how you'd
    like to help (skills, interests, what excited you). Share a portfolio link if

@@ -44,15 +44,15 @@ appears in debug builds.)*
 ## The idea
 
 We start with **math** because the methods are well‑studied and easy to gamify.
-The teaching method (see [project.md](project.md)) combines two established
-approaches:
+The teaching method (see [docs/project.md](docs/project.md)) combines two
+established approaches:
 
 - **Singapore method (CPA: Concrete → Pictorial → Abstract)** — for deep
   understanding of *what* an operation means.
 - **Mental arithmetic (Soroban‑style)** — for speed and visualization.
 
-The game wrapper (see [ux-concept.md](ux-concept.md)) turns each method into a
-game mechanic, so the child trains number sense through quests instead of
+The game wrapper (see [docs/ux-concept.md](docs/ux-concept.md)) turns each method
+into a game mechanic, so the child trains number sense through quests instead of
 worksheets:
 
 | Method | Game mechanic |
@@ -93,7 +93,7 @@ Rabbit explores a 3D world
 - 🎨 A single **toon design system / palette** and global UI theme.
 - 🌍 **Localization** (English + Russian) via a simple CSV.
 
-It is **not** a finished game. Most of [ux-concept.md](ux-concept.md) — the world
+It is **not** a finished game. Most of [docs/ux-concept.md](docs/ux-concept.md) — the world
 map, multiple regions, more mini‑games, the build‑a‑home loop — is still ahead.
 
 ---
@@ -135,10 +135,10 @@ Each prints `OK <name>` (exit 0) or `FAIL <name>` (exit 1).
 ## Repository layout
 
 ```
-project.md          # the teaching methodology (the "why")
-ux-concept.md       # the full game/UX vision ("Mathlandia")
-docs/               # design specs, plans, screenshots
-game/        # the Godot project (the playable slice)
+docs/               # design docs, specs, plans, screenshots
+  project.md        # the teaching methodology (the "why")
+  ux-concept.md     # the full game/UX vision ("Mathlandia")
+game/               # the Godot project (the playable slice)
   scripts/          # gameplay + autoloads (GameState, Palette, SceneRouter, …)
   scenes/           # world + mini‑game scenes
   shaders/          # toon / water / grass / outline shaders
