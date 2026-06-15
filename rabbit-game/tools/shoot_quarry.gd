@@ -46,6 +46,8 @@ func _shoot_world(w: Node) -> void:
 			"skill_id": "bonds-to-10", "task_rating": 1000.0})
 		gs.apply_puzzle_result({"solved": true, "accuracy": 0.9, "speed_factor": 0.7,
 			"skill_id": "add-within-20", "task_rating": 1300.0})
+		# И немного камня в инвентаре — чтобы HUD был наглядным.
+		gs.add("stone", 4)
 	var cam := Camera3D.new()
 	cam.fov = 48.0
 	root.add_child(cam)

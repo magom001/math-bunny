@@ -10,3 +10,5 @@ NB_HINT,How many more to make %d?,Сколько не хватает до %d?
 NB_PROGRESS,%d / %d,%d / %d
 NB_STOP,Stop,Остановить
 NB_DONE,Well done!,Молодец!
+INV_STONE,Stone,Камень
+INV_WOOD,Wood,Дерево

@@ -79,6 +79,9 @@ func _run() -> void:
 	_check(abs((mat as ShaderMaterial).get_shader_parameter("alpha") - 1.0) < 0.001, "opaque when far")
 
 	# 6) Переход: мгновенный fade для детерминизма; кролик входит → мини-игра.
+	#    Чистый инвентарь, чтобы проверить начисление награды каменоломни.
+	GameState.reset(false)
+	var stone_before: int = GameState.get_count("stone")
 	SceneRouter.fade_time = 0.0
 	player.global_position = qpos + Vector3(0.4, 0.0, 0.0)
 	quarry._process(0.08)
@@ -91,10 +94,10 @@ func _run() -> void:
 	_check(cur != null and cur.has_method("setup") and cur != world, "minigame is current scene")
 	_check(world.get_parent() == null, "world removed from tree during minigame")
 
-	# 7) Завершение: задача эмитит finished → SceneRouter САМ возвращает в мир.
-	# (если у сцены вдруг нет сигнала — откатываемся на ручной возврат).
+	# 7) Завершение: задача эмитит finished → SceneRouter САМ возвращает в мир и
+	#    начисляет награду локации (камень) за ПРОЙДЕННУЮ серию.
 	if cur.has_signal("finished"):
-		cur.emit_signal("finished", {"solved": true, "accuracy": 1.0, "speed_factor": 1.0, "skill_id": "test"})
+		cur.emit_signal("finished", {"solved": true, "accuracy": 1.0, "speed_factor": 1.0, "skill_id": "bonds-to-10", "task_rating": 1000.0})
 	else:
 		SceneRouter.return_to_world()
 	guard = 0
@@ -102,10 +105,14 @@ func _run() -> void:
 		await tree.process_frame
 		guard += 1
 	_check(tree.current_scene == world, "world restored after finished")
+	var stone_after: int = GameState.get_count("stone")
+	_check(stone_after == stone_before + quarry.reward_amount, "quarry granted stone on solved (%d -> %d, +%d)" % [stone_before, stone_after, quarry.reward_amount])
 
 	TranslationServer.set_locale(prev_locale)
 	print("DBG entries_ok=", ok_entries, " ru='", fin_ru, "' en='", fin_en,
-		" alpha_min=", snappedf(amin, 0.01), " alpha_max=", snappedf(amax, 0.01))
+		" alpha_min=", snappedf(amin, 0.01), " alpha_max=", snappedf(amax, 0.01),
+		" stone=", stone_after)
+	GameState.reset(true)
 	if _failed:
 		print("FAIL test_quarry"); tree.quit(1)
 	else:

@@ -97,6 +97,36 @@ func _run() -> void:
 	_check(abs(GameState.get_rating("persist") - saved) < 0.001, "rating persisted across save/load (%.2f vs %.2f)" % [GameState.get_rating("persist"), saved])
 	GameState.reset(true)                # убрать тестовый файл
 
+	# ── 6b) Инвентарь: add / get_count / has / spend ──
+	GameState.reset(true)
+	_check(GameState.get_count("stone") == 0, "inventory starts empty")
+	GameState.add("stone", 3)
+	GameState.add("stone", 2)
+	_check(GameState.get_count("stone") == 5, "add accumulates (5)")
+	GameState.add("stone", 0)            # 0/отрицательные игнорируются
+	GameState.add("stone", -4)
+	_check(GameState.get_count("stone") == 5, "add ignores non-positive")
+	_check(GameState.has({"stone": 5}), "has() true when enough")
+	_check(not GameState.has({"stone": 6}), "has() false when short")
+	_check(not GameState.has({"stone": 2, "wood": 1}), "has() false if any missing")
+	_check(not GameState.spend({"stone": 6}), "spend() fails when short")
+	_check(GameState.get_count("stone") == 5, "spend() no-op on failure")
+	_check(GameState.spend({"stone": 2}), "spend() succeeds when enough")
+	_check(GameState.get_count("stone") == 3, "spend() subtracts (3)")
+	# Сигнал inventory_changed эмитится на add.
+	var inv_events := [0]
+	var conn := func(_inv: Dictionary): inv_events[0] += 1
+	GameState.inventory_changed.connect(conn)
+	GameState.add("wood", 1)
+	_check(inv_events[0] >= 1, "inventory_changed emitted on add")
+	GameState.inventory_changed.disconnect(conn)
+	# Персистентность инвентаря через файл.
+	var stone_keep := GameState.get_count("stone")
+	GameState.reset(false)
+	GameState.load_state()
+	_check(GameState.get_count("stone") == stone_keep, "inventory persisted (%d)" % GameState.get_count("stone"))
+	GameState.reset(true)
+
 	# ── 7) Дебаг-оверлей ELO (есть в debug-сборке, обновляется по рейтингу) ──
 	if OS.is_debug_build():
 		_check(GameState._dbg_label != null, "debug ELO overlay exists in debug build")

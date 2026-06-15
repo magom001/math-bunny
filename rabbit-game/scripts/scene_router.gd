@@ -17,6 +17,7 @@ var _fade: ColorRect
 var _world: Node = null        # сохранённый инстанс мира, пока идёт мини-игра
 var _minigame: Node = null     # текущая мини-игра
 var _busy: bool = false        # идёт переход — игнорируем повторные вызовы
+var _pending_reward: Dictionary = {}   # награда локации за пройденную серию
 
 func _ready() -> void:
 	# Полноэкранная чёрная «шторка» поверх всего (высокий слой). Прозрачна, пока
@@ -31,13 +32,15 @@ func _ready() -> void:
 	_overlay.add_child(_fade)
 
 ## Запуск СЛУЧАЙНОЙ мини-игры из реестра.
-func go_to_minigame() -> void:
+## reward — награда локации { resource, amount }, начисляется при пройденной серии.
+func go_to_minigame(reward: Dictionary = {}) -> void:
 	if _busy or _minigame != null:
 		return
 	var def: Dictionary = MinigameRegistry.pick_random()
 	if def.is_empty():
 		push_warning("SceneRouter: реестр мини-игр пуст")
 		return
+	_pending_reward = reward.duplicate()
 	await _go_to_minigame_def(def)
 
 func _go_to_minigame_def(def: Dictionary) -> void:
@@ -70,11 +73,18 @@ func _go_to_minigame_def(def: Dictionary) -> void:
 	await _fade_to(0.0)
 	_busy = false
 
-# Задача завершилась (серия пройдена или нажат «Стоп») → обновляем ELO и в мир.
+# Задача завершилась (серия пройдена или нажат «Стоп») → обновляем ELO/инвентарь и в мир.
 func _on_minigame_finished(result: Dictionary) -> void:
 	# Обновляем рейтинг игрока по навыку (меняется только при solved). Это же
-	# двигает лимит времени для следующего захода. TODO (итерация 2): награда локации.
+	# двигает лимит времени для следующего захода.
 	GameState.apply_puzzle_result(result)
+	# Награда локации (дизайн §5.2): ТОЛЬКО за пройденную серию начисляем
+	# ресурс в инвентарь. Бросивший через «Стоп» награды не получает.
+	if bool(result.get("solved", false)) and not _pending_reward.is_empty():
+		var res: String = _pending_reward.get("resource", "")
+		var amount: int = int(_pending_reward.get("amount", 0))
+		GameState.add(res, amount)
+	_pending_reward = {}
 	return_to_world()
 
 ## Возврат из мини-игры в сохранённый мир.

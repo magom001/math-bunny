@@ -36,9 +36,12 @@ const R_AT_FLOOR := 1700.0     # рейтинг, при котором дост�
 
 var _ratings: Dictionary = {}        # skill_id -> float
 var _series_done: Dictionary = {}    # skill_id -> int (для затухания K)
+var _inventory: Dictionary = {}      # res -> int (инвентарь: камень/дерево/…)
 
 ## Эмитится при любом изменении рейтинга (для UI/дебаг-оверлея).
 signal rating_changed(skill_id: String, new_rating: float)
+## Эмитится при любом изменении инвентаря (для HUD).
+signal inventory_changed(inventory: Dictionary)
 
 # Дебаг-оверлей с текущим ELO (только в debug-сборке).
 var _dbg_label: Label = null
@@ -57,6 +60,40 @@ func get_rating(skill_id: String) -> float:
 ## Сколько серий по навыку уже пройдено (для затухания K и UI).
 func series_done(skill_id: String) -> int:
 	return int(_series_done.get(skill_id, 0))
+
+# ── Инвентарь (дизайн §5.1) ───────────────────────────────────
+## Копия всего инвентаря (для HUD).
+func inventory() -> Dictionary:
+	return _inventory.duplicate()
+
+## Сколько единиц ресурса.
+func get_count(res: String) -> int:
+	return int(_inventory.get(res, 0))
+
+## Добавить n единиц ресурса (n<=0 игнорируется). Пишет и сохраняет.
+func add(res: String, n: int) -> void:
+	if res == "" or n <= 0:
+		return
+	_inventory[res] = get_count(res) + n
+	save_state()
+	inventory_changed.emit(inventory())
+
+## Хватает ли по рецепту { res: amount, … }.
+func has(recipe: Dictionary) -> bool:
+	for res in recipe:
+		if get_count(res) < int(recipe[res]):
+			return false
+	return true
+
+## Списать по рецепту, если хватает (иначе ничего не меняем). Вернёт true при списании.
+func spend(recipe: Dictionary) -> bool:
+	if not has(recipe):
+		return false
+	for res in recipe:
+		_inventory[res] = get_count(res) - int(recipe[res])
+	save_state()
+	inventory_changed.emit(inventory())
+	return true
 
 ## Лимит времени на пример для навыка (0 = без таймера).
 func time_limit_for(skill_id: String) -> float:
@@ -100,7 +137,7 @@ func apply_puzzle_result(result: Dictionary) -> Dictionary:
 
 # ── Сохранение/загрузка ──────────────────────────────────────────────
 func save_state() -> void:
-	var data := {"ratings": _ratings, "series": _series_done}
+	var data := {"ratings": _ratings, "series": _series_done, "inventory": _inventory}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		push_warning("GameState: не открыть %s для записи" % SAVE_PATH)
@@ -122,15 +159,23 @@ func load_state() -> void:
 	var d: Dictionary = parsed
 	_ratings = d.get("ratings", {})
 	_series_done = d.get("series", {})
+	# Инвентарь: JSON возвращает числа float → приводим к int.
+	_inventory = {}
+	var inv: Dictionary = d.get("inventory", {})
+	for res in inv:
+		_inventory[res] = int(inv[res])
 	_refresh_debug_overlay()
+	inventory_changed.emit(inventory())
 
 ## Сброс в память (для тестов/новой игры). delete_file=true стирает и файл.
 func reset(delete_file: bool = false) -> void:
 	_ratings.clear()
 	_series_done.clear()
+	_inventory.clear()
 	if delete_file and FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	_refresh_debug_overlay()
+	inventory_changed.emit(inventory())
 
 # ── Дебаг-оверлей ELO ─────────────────────────────────────
 # CanvasLayer-ребёнок автозагрузки → живёт поверх любой сцены (мир и мини-игра),

@@ -15,6 +15,10 @@ const TOON_TRANSPARENT := preload("res://shaders/toon_transparent.gdshader")
 @export var min_alpha: float = 0.30      # самый прозрачный момент пульса
 @export var max_alpha: float = 0.85      # самый плотный момент пульса
 @export var stone_color: Color = Color(0.55, 0.57, 0.62, 1.0)  # канон — Palette.STONE
+# Награда ЛОКАЦИИ (дизайн §5.2): что и сколько даём за пройденную серию.
+# Сама задача про награду не знает — это решает каменоломня (лес даст дерево).
+@export var reward_resource: String = "stone"
+@export var reward_amount: int = 1
 
 var _player: Node3D = null
 var _mat: ShaderMaterial = null
@@ -50,10 +54,10 @@ func _process(delta: float) -> void:
 	_t += delta * pulse_speed
 	var k: float = 0.5 + 0.5 * sin(_t)
 	_mat.set_shader_parameter("alpha", lerp(min_alpha, max_alpha, k))
-	# Вошёл — запускаем мини-игру ровно один раз за заход.
+	# Вошёл — запускаем мини-игру ровно один раз за заход, передав награду локации.
 	if not _consumed and d < enter_radius:
 		_consumed = true
-		SceneRouter.go_to_minigame()
+		SceneRouter.go_to_minigame({"resource": reward_resource, "amount": reward_amount})
 
 func _horizontal_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
