@@ -33,8 +33,8 @@ def material(name: str, color: tuple[float, float, float, float], roughness: flo
     return mat
 
 
-MAT_GRASS = material("House_Grass", (0.32, 0.58, 0.20, 1.0))
-MAT_GRASS_LIGHT = material("House_Grass_Light", (0.43, 0.69, 0.27, 1.0))
+MAT_GRASS = material("House_Grass", (0.34, 0.49, 0.25, 1.0))
+MAT_GRASS_LIGHT = material("House_Grass_Light", (0.46, 0.60, 0.31, 1.0))
 MAT_DIRT = material("House_Dirt", (0.36, 0.22, 0.12, 1.0))
 MAT_DIRT_LIGHT = material("House_Dirt_Light", (0.48, 0.31, 0.17, 1.0))
 MAT_WOOD = material("House_Wood", (0.55, 0.31, 0.15, 1.0))

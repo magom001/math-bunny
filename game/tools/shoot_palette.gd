@@ -44,7 +44,8 @@ func _groups() -> Array:
 	return [
 		["Ink / Text", [["INK", Palette.INK], ["INK_SOFT", Palette.INK_SOFT], ["PAPER", Palette.PAPER]]],
 		["Surfaces", [["BG", Palette.BG], ["BG_ALT", Palette.BG_ALT], ["SURFACE", Palette.SURFACE], ["SURFACE_HI", Palette.SURFACE_HI]]],
-		["Nature", [["SKY", Palette.SKY], ["SKY_PALE", Palette.SKY_PALE], ["GRASS", Palette.GRASS], ["GRASS_DEEP", Palette.GRASS_DEEP], ["WATER", Palette.WATER], ["WATER_DEEP", Palette.WATER_DEEP], ["STONE", Palette.STONE], ["WOOD", Palette.WOOD], ["FUR", Palette.FUR]]],
+		["Landscape", [["SKY", Palette.SKY], ["SKY_PALE", Palette.SKY_PALE], ["GROUND", Palette.GROUND], ["GROUND_DEEP", Palette.GROUND_DEEP], ["SOIL", Palette.SOIL], ["GRASS", Palette.GRASS], ["GRASS_DEEP", Palette.GRASS_DEEP]]],
+		["Nature", [["LEAF", Palette.LEAF], ["LEAF_LIGHT", Palette.LEAF_LIGHT], ["LEAF_DARK", Palette.LEAF_DARK], ["BARK", Palette.BARK], ["WATER", Palette.WATER], ["WATER_DEEP", Palette.WATER_DEEP], ["STONE", Palette.STONE], ["WOOD", Palette.WOOD], ["FUR", Palette.FUR]]],
 		["Accents", [["SUN", Palette.SUN], ["CORAL", Palette.CORAL], ["BERRY", Palette.BERRY]]],
 		["Semantic", [["SUCCESS", Palette.SUCCESS], ["WARNING", Palette.WARNING], ["ERROR", Palette.ERROR], ["INFO", Palette.INFO]]],
 	]

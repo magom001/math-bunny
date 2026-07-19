@@ -27,6 +27,7 @@ func _run() -> void:
 	await tree.process_frame
 	var t1 := w1.get_node("NavRegion/Terrain")
 	var grass := w1.get_node("Grass")
+	var forest := w1.get_node("NavRegion/Forest")
 
 	# Воспроизводимость: второй экземпляр даёт ИДЕНТИЧНЫЙ рельеф.
 	var w2: Node = scn.instantiate()
@@ -50,7 +51,7 @@ func _run() -> void:
 
 	# Трава: есть и не растёт под водой.
 	var cnt: int = grass.multimesh.instance_count if grass.multimesh else 0
-	_check(cnt > 100, "grass present, count=%d" % cnt)
+	_check(cnt >= 15000, "dense grass present, count=%d" % cnt)
 	var underwater := 0
 	var j := 0
 	while j < cnt:
@@ -59,6 +60,17 @@ func _run() -> void:
 			underwater += 1
 		j += 200
 	_check(underwater == 0, "no grass underwater (found %d)" % underwater)
+
+	# Лес: несколько силуэтов, стабильная расстановка и ни одного дерева в воде.
+	var tree_count: int = forest.tree_count()
+	_check(tree_count >= 20, "forest present, count=%d" % tree_count)
+	for tree_position in forest.tree_positions():
+		_check(
+			not t1.is_underwater(tree_position.x, tree_position.z),
+			"tree stays out of water at %s" % tree_position
+		)
+	var environment := w1.get_node("WorldEnvironment").environment as Environment
+	_check(environment.adjustment_saturation > 1.0, "world uses tuned color grading")
 
 	# Навигация обходит воду: строим реальный маршрут с запада на восток пруда
 	# (прямая прошла бы через центр) и проверяем, что путь ОГИБАЕТ воду —
@@ -77,7 +89,8 @@ func _run() -> void:
 		min_center = min(min_center, Vector2(pt.x - pc2.x, pt.z - pc2.y).length())
 	_check(min_center > t1.pond_radius * 0.6, "route detours around water (min %.1f m from center)" % min_center)
 
-	print("DBG grass_count=", cnt, " pond_center_h=", snappedf(hc, 0.01),
+	print("DBG grass_count=", cnt, " tree_count=", tree_count,
+		" pond_center_h=", snappedf(hc, 0.01),
 		" water=", t1.water_level, " far_h=", snappedf(hf, 0.01),
 		" route_gap=", snappedf(min_center, 0.1), " path_pts=", path.size())
 	if _failed:

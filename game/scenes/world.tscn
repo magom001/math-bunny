@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://b8rabbitworld01"]
+[gd_scene load_steps=24 format=3 uid="uid://b8rabbitworld01"]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="3_world"]
@@ -10,12 +10,13 @@
 [ext_resource type="Script" path="res://scripts/resource_node.gd" id="9_resource"]
 [ext_resource type="Script" path="res://scripts/rabbit_house.gd" id="10_house"]
 [ext_resource type="PackedScene" path="res://assets/house/rabbit_house_blockout.glb" id="11_house_model"]
+[ext_resource type="Script" path="res://scripts/stylized_forest.gd" id="12_forest"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
-sky_top_color = Color(0.35, 0.58, 0.85, 1)
-sky_horizon_color = Color(0.78, 0.86, 0.94, 1)
-ground_bottom_color = Color(0.32, 0.42, 0.32, 1)
-ground_horizon_color = Color(0.72, 0.8, 0.86, 1)
+sky_top_color = Color(0.32, 0.57, 0.84, 1)
+sky_horizon_color = Color(0.91, 0.87, 0.78, 1)
+ground_bottom_color = Color(0.272, 0.32, 0.216, 1)
+ground_horizon_color = Color(0.8372, 0.8004, 0.7176, 1)
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMat")
@@ -24,11 +25,24 @@ sky_material = SubResource("SkyMat")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_energy = 0.25
+ambient_light_color = Color(0.91, 0.87, 0.78, 1)
+ambient_light_energy = 0.26
 tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 1.25
+fog_enabled = true
+fog_light_color = Color(0.77, 0.82, 0.86, 1)
+fog_light_energy = 0.55
+fog_density = 0.003
+fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.04
+adjustment_saturation = 1.08
 
 [sub_resource type="StandardMaterial3D" id="GroundMat"]
-albedo_color = Color(0.36, 0.62, 0.3, 1)
+albedo_color = Color(0.42, 0.47, 0.28, 1)
 roughness = 0.95
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
@@ -87,14 +101,21 @@ environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8192, -0.4699, 0.329, 0, 0.5736, 0.8192, -0.5736, -0.6711, 0.4699, 0, 12, 0)
-light_energy = 0.95
+light_color = Color(1, 0.91, 0.76, 1)
+light_energy = 0.92
+light_angular_distance = 1.2
 shadow_enabled = true
+shadow_opacity = 0.72
+directional_shadow_max_distance = 65.0
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavMesh")
 
 [node name="Terrain" type="StaticBody3D" parent="NavRegion"]
 script = ExtResource("4_terrain")
+
+[node name="Forest" type="Node3D" parent="NavRegion"]
+script = ExtResource("12_forest")
 
 [node name="Quarry" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -4)

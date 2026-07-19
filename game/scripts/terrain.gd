@@ -15,18 +15,19 @@ extends StaticBody3D
 @export var pond_rim: float = 3.0       # ширина перехода берега
 @export var pond_depth: float = 2.6     # насколько проседает дно
 @export var water_level: float = -0.9   # высота поверхности воды
-# Цвет по высоте: низины тёмнее, вершины светлее — это главная
-# подсказка рельефа (читается даже при плоском освещении). Канон — в Palette
-# (toon-зелёный), значения подставляются в _ready (один источник цвета).
-@export var grass_low: Color = Color(0.15, 0.33, 0.18, 1.0)   # низины
-@export var grass_high: Color = Color(0.48, 0.66, 0.33, 1.0)  # вершины
+# Земля заметно спокойнее травинок: так густая трава читается отдельным слоем,
+# а поверхность не превращается в сплошной салатовый ковёр.
+@export var ground_low: Color = Color(0.34, 0.40, 0.27, 1.0)
+@export var ground_high: Color = Color(0.52, 0.48, 0.29, 1.0)
+@export var soil_color: Color = Color(0.54, 0.35, 0.22, 1.0)
 
 func _ready() -> void:
-	# Цвета травы — из дизайн-системы Palette (единый toon-стиль мира).
-	grass_low = Palette.GRASS_DEEP
-	grass_high = Palette.GRASS
+	ground_low = Palette.GROUND_DEEP
+	ground_high = Palette.GROUND
+	soil_color = Palette.SOIL
 
 	var noise := _make_noise()
+	var color_noise := _make_color_noise()
 
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -46,12 +47,12 @@ func _ready() -> void:
 			# поэтому generate_normals() даёт плоские грани — нужный low-poly вид.
 			# Порядок вершин даёт нормали ВВЕРХ (иначе коллизия выталкивает вниз).
 			# Цвет каждой вершины — по её высоте (высотный градиент рельефа).
-			st.set_color(_color_at(v00.y)); st.add_vertex(v00)
-			st.set_color(_color_at(v10.y)); st.add_vertex(v10)
-			st.set_color(_color_at(v11.y)); st.add_vertex(v11)
-			st.set_color(_color_at(v00.y)); st.add_vertex(v00)
-			st.set_color(_color_at(v11.y)); st.add_vertex(v11)
-			st.set_color(_color_at(v01.y)); st.add_vertex(v01)
+			st.set_color(_color_at(v00, color_noise)); st.add_vertex(v00)
+			st.set_color(_color_at(v10, color_noise)); st.add_vertex(v10)
+			st.set_color(_color_at(v11, color_noise)); st.add_vertex(v11)
+			st.set_color(_color_at(v00, color_noise)); st.add_vertex(v00)
+			st.set_color(_color_at(v11, color_noise)); st.add_vertex(v11)
+			st.set_color(_color_at(v01, color_noise)); st.add_vertex(v01)
 	st.generate_normals()
 
 	var mat := StandardMaterial3D.new()
@@ -79,10 +80,13 @@ func _h(noise: FastNoiseLite, x: float, z: float) -> float:
 		base -= pond_depth * t
 	return base
 
-# Цвет поверхности по высоте: низина → grass_low, вершина → grass_high.
-func _color_at(y: float) -> Color:
-	var t: float = clampf(y / height * 0.5 + 0.5, 0.0, 1.0)
-	return grass_low.lerp(grass_high, t)
+# Высота задаёт основной тон, второй шум добавляет редкие тёплые прогалины.
+func _color_at(point: Vector3, color_noise: FastNoiseLite) -> Color:
+	var height_mix: float = clampf(point.y / height * 0.5 + 0.5, 0.0, 1.0)
+	var meadow := ground_low.lerp(ground_high, height_mix)
+	var patch_value := color_noise.get_noise_2d(point.x, point.z) * 0.5 + 0.5
+	var soil_mix := smoothstep(0.48, 0.80, patch_value) * 0.46
+	return meadow.lerp(soil_color, soil_mix)
 
 # Единый источник шума: и построение меша, и height_at() берут его отсюда
 # с одними и теми же параметрами → рельеф воспроизводим и согласован.
@@ -92,6 +96,14 @@ func _make_noise() -> FastNoiseLite:
 	n.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	n.frequency = noise_frequency
 	n.fractal_octaves = 3
+	return n
+
+func _make_color_noise() -> FastNoiseLite:
+	var n := FastNoiseLite.new()
+	n.seed = noise_seed + 97
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	n.frequency = 0.11
+	n.fractal_octaves = 2
 	return n
 
 # Высота поверхности в точке (для расстановки объектов и травы).

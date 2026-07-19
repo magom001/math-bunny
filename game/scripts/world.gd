@@ -9,12 +9,16 @@ const TOON := preload("res://shaders/toon.gdshader")
 @onready var nav_region: NavigationRegion3D = $NavRegion
 
 func _ready() -> void:
+	_configure_world_look()
 	var terrain := nav_region.get_node_or_null("Terrain")
 	# Сажаем препятствия на поверхность холмистого террейна (раньше земля была
 	# плоской y=0, теперь под кубом рельеф — иначе он парит/тонет).
 	_snap_obstacles_to_terrain()
 	# Пруд и трава строятся по готовому террейну (берут у него height_at/пруд).
 	if terrain:
+		var forest := nav_region.get_node_or_null("Forest")
+		if forest and forest.has_method("generate"):
+			forest.generate(terrain)
 		var pond := get_node_or_null("Pond")
 		if pond and pond.has_method("setup"):
 			pond.setup(terrain)
@@ -42,6 +46,26 @@ func _ready() -> void:
 	nav_region.bake_navigation_mesh(false)
 	# Включаем cel/toon-стиль для всей сцены (ступенчатый свет).
 	_apply_toon_to_all(self)
+
+func _configure_world_look() -> void:
+	var environment_node := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if environment_node and environment_node.environment:
+		var environment := environment_node.environment
+		environment.ambient_light_color = Palette.SKY_PALE
+		environment.ambient_light_energy = 0.26
+		environment.adjustment_enabled = true
+		environment.adjustment_brightness = 1.0
+		environment.adjustment_contrast = 1.04
+		environment.adjustment_saturation = 1.08
+		if environment.sky and environment.sky.sky_material is ProceduralSkyMaterial:
+			var sky_material := environment.sky.sky_material as ProceduralSkyMaterial
+			sky_material.sky_top_color = Palette.SKY
+			sky_material.sky_horizon_color = Palette.SKY_PALE
+			sky_material.ground_horizon_color = Palette.SKY_PALE.darkened(0.08)
+			sky_material.ground_bottom_color = Palette.GROUND_DEEP.darkened(0.20)
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun:
+		sun.light_color = Palette.SUNLIGHT
 
 # Ставит интерактивные объекты и постоянную преграду дома на рельеф.
 func _snap_obstacles_to_terrain() -> void:
@@ -99,6 +123,7 @@ func _toon_mesh(mi: MeshInstance3D) -> void:
 		var sm := ShaderMaterial.new()
 		sm.shader = TOON
 		sm.set_shader_parameter("albedo", col)
+		sm.set_shader_parameter("shadow_color", Palette.TOON_SHADOW)
 		mi.set_surface_override_material(s, sm)
 
 func _base_color_of(mi: MeshInstance3D, surf: int) -> Color:
