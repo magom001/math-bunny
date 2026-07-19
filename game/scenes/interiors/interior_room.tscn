@@ -1,0 +1,58 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/interior_room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://assets/house/rabbit_house_blockout.glb" id="2_house"]
+[ext_resource type="PackedScene" path="res://assets/rabbit.glb" id="3_rabbit"]
+[ext_resource type="Script" path="res://scripts/interior_rabbit.gd" id="4_rabbit_script"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.12, 0.08, 0.055, 1)
+sky_horizon_color = Color(0.30, 0.20, 0.12, 1)
+ground_bottom_color = Color(0.07, 0.045, 0.03, 1)
+ground_horizon_color = Color(0.18, 0.11, 0.06, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.76, 0.54, 1)
+ambient_light_energy = 0.48
+tonemap_mode = 2
+
+[node name="InteriorRoom" type="Node3D"]
+script = ExtResource("1_room")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="WarmLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -24, 0)
+light_color = Color(1, 0.76, 0.52, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="RoomFillLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.1, 2.4)
+light_color = Color(1, 0.72, 0.46, 1)
+light_energy = 2.4
+omni_range = 13.0
+
+[node name="Model" parent="." instance=ExtResource("2_house")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 5.5, 11.5)
+projection = 1
+size = 8.5
+
+[node name="RabbitAnchor" type="Node3D" parent="."]
+position = Vector3(4.45, 1, 2.15)
+script = ExtResource("4_rabbit_script")
+
+[node name="Rabbit" parent="RabbitAnchor" instance=ExtResource("3_rabbit")]
+position = Vector3(0, -1, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Hotspots" type="Node3D" parent="."]

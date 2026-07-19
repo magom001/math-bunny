@@ -20,13 +20,20 @@ func _ready() -> void:
 			pond.setup(terrain)
 		var grass := get_node_or_null("Grass")
 		if grass and grass.has_method("generate"):
-			grass.generate(terrain)
-		# Каменоломня (бывший куб): подсветка-пульс при подходе кролика и вход
-		# в мини-игру. Передаём ей ссылку на кролика. ДО toon-прохода — она
-		# сама встаёт в группу no_toon и ставит свой прозрачный материал.
-		var quarry := get_node_or_null("Quarry")
-		if quarry and quarry.has_method("setup"):
-			quarry.setup(get_node_or_null("Player"))
+			var house := get_node_or_null("House") as Node3D
+			var exclusions := []
+			if house:
+				exclusions.append({"center": Vector2(house.position.x, house.position.z), "radius": 4.2})
+			grass.generate(terrain, exclusions)
+		# Каменоломня и лес используют один контракт точки добычи.
+		var player := get_node_or_null("Player")
+		for node_name in ["Quarry", "Grove"]:
+			var resource_node := get_node_or_null(node_name)
+			if resource_node and resource_node.has_method("setup"):
+				resource_node.setup(player)
+		var rabbit_house := get_node_or_null("House")
+		if rabbit_house and rabbit_house.has_method("setup"):
+			rabbit_house.setup(player)
 		# Невидимая ограда вокруг воды (ДО запекания навигации).
 		_add_water_barrier(terrain)
 	# Синхронное запекание один раз при старте (false = не в отдельном потоке,
@@ -36,18 +43,20 @@ func _ready() -> void:
 	# Включаем cel/toon-стиль для всей сцены (ступенчатый свет).
 	_apply_toon_to_all(self)
 
-# Ставит куб-препятствие основанием на поверхность террейна.
+# Ставит интерактивные объекты и постоянную преграду дома на рельеф.
 func _snap_obstacles_to_terrain() -> void:
 	var terrain := nav_region.get_node_or_null("Terrain")
 	if terrain == null or not terrain.has_method("height_at"):
 		return
-	var obstacle := get_node_or_null("Quarry")
-	if obstacle == null or not (obstacle is Node3D):
+	_snap_node(terrain, get_node_or_null("Quarry") as Node3D, 1.0)
+	_snap_node(terrain, get_node_or_null("Grove") as Node3D, 1.2)
+	_snap_node(terrain, get_node_or_null("House") as Node3D, 0.0)
+	_snap_node(terrain, nav_region.get_node_or_null("HouseBarrier") as Node3D, 1.8)
+
+func _snap_node(terrain: Node, node: Node3D, height_offset: float) -> void:
+	if node == null:
 		return
-	var o := obstacle as Node3D
-	# Куб 2×2×2 → центр на высоте поверхности + половина высоты (1 м).
-	var surf: float = terrain.height_at(o.position.x, o.position.z)
-	o.position.y = surf + 1.0
+	node.position.y = terrain.height_at(node.position.x, node.position.z) + height_offset
 
 # Невидимая «ограда» вокруг пруда. Один сплошной цилиндр-коллайдер ПОД NavRegion
 # делает обе вещи сразу: (1) физически останавливает кролика при WASD-движении и

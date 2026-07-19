@@ -19,6 +19,8 @@ func _ready() -> void:
 func _run() -> void:
 	var tree := get_tree()
 	var root := tree.root
+	GameState.set_save_path_for_tests("user://test_quarry_save.json")
+	GameState.reset(true)
 
 	# 1) Реестр: случайный выбор отдаёт валидную запись с загружаемой сценой.
 	var ok_entries := true

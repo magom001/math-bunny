@@ -71,11 +71,12 @@ same slots. **Math is the first subject, not the only one.**
 
 ```
 Rabbit explores a 3D world
-  → runs into a resource node (the Quarry)
+  → runs into a resource node (the Quarry or Grove)
   → a random math mini‑game starts (Number Bonds)
   → solves a short series of problems (difficulty tuned to the child via ELO)
-  → earns a resource (stone) into the inventory
-  → (next: spend resources to build a home, stage by stage)
+  → earns stone or wood into the inventory
+  → spends resources to build a rabbit home through four visible stages
+  → enters the finished home's empty interior
 ```
 
 ---
@@ -89,25 +90,28 @@ Rabbit explores a 3D world
 - 🔢 **Number Bonds** mini‑game ("make 10 / make 20") — the first real math task.
 - 📈 **Adaptive difficulty (ELO)** per skill, with a soft per‑question timer that
   appears only once the child is ready.
-- 🎒 **Inventory** + reward: a solved series grants stone.
+- 🎒 **Inventory** + rewards: the quarry grants stone and the grove grants wood.
+- 🏡 **Rabbit home construction** — ghost plot, four resource recipes, animated
+  stage changes, persistent progress, and an enterable wooden interior.
+- 🪑 **Interior placeholders** for future bed, table, storage, and fireplace upgrades.
 - 🎨 A single **toon design system / palette** and global UI theme.
 - 🌍 **Localization** (English + Russian) via a simple CSV.
 
 It is **not** a finished game. Most of [docs/ux-concept.md](docs/ux-concept.md) — the world
-map, multiple regions, more mini‑games, the build‑a‑home loop — is still ahead.
+map, multiple regions, more mini‑games, furniture, and home upgrades — is still ahead.
 
 ---
 
 ## Tech
 
-- **Engine:** [Godot 4.6](https://godotengine.org/) (Forward+), GDScript.
+- **Engine:** [Godot 4.7](https://godotengine.org/) (Forward+), GDScript.
 - **Project:** [`game/`](game/)
-- No external plugins or assets required to run the slice (geometry and shaders
-  are generated/written in‑repo; the rabbit model is the one bundled asset).
+- No external plugins or downloads are required to run the slice. The rabbit and
+  generated rabbit-house GLB are bundled; the editable Blender source is also in-repo.
 
 ### Run it
 
-1. Install [Godot 4.6+](https://godotengine.org/download).
+1. Install [Godot 4.7+](https://godotengine.org/download).
 2. Open `game/project.godot` in the editor and press **Play**, or from a
    terminal:
    ```bash
@@ -123,7 +127,7 @@ headless test scenes:
 ```bash
 GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path game --import        # first time only
-for t in test_game_state test_number_bonds test_quarry test_world_visuals; do
+for t in test_game_state test_number_bonds test_quarry test_world_visuals test_house; do
   "$GODOT" --headless --path game res://tools/$t.tscn
 done
 ```
@@ -141,6 +145,7 @@ docs/               # design docs, specs, plans, screenshots
 game/               # the Godot project (the playable slice)
   scripts/          # gameplay + autoloads (GameState, Palette, SceneRouter, …)
   scenes/           # world + mini‑game scenes
+  assets/house/     # staged house GLB + editable Blender source
   shaders/          # toon / water / grass / outline shaders
   locale/           # ui.csv → translations
   tools/            # headless tests + screenshot helpers

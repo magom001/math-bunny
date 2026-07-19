@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interiors/interior_room.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/interior_hotspot.gd" id="2_hotspot"]
+
+[sub_resource type="BoxShape3D" id="DoorShape"]
+size = Vector3(2.1, 2.8, 0.8)
+
+[node name="Bedroom" instance=ExtResource("1_base")]
+room_root_name = "Bedroom"
+room_title_key = "ROOM_BEDROOM"
+
+[node name="LivingDoor" type="Area3D" parent="Hotspots" index="0"]
+position = Vector3(-3.75, 1.35, -3)
+script = ExtResource("2_hotspot")
+target_scene = "res://scenes/interiors/living_room.tscn"
+label_key = "HOTSPOT_LIVING"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hotspots/LivingDoor"]
+shape = SubResource("DoorShape")

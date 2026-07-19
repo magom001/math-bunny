@@ -12,3 +12,19 @@ NB_STOP,Stop,Остановить
 NB_DONE,Well done!,Молодец!
 INV_STONE,Stone,Камень
 INV_WOOD,Wood,Дерево
+HOUSE_TITLE,Rabbit Home,Дом кролика
+HOUSE_STAGE_PROGRESS,Stage %d / %d,Этап %d / %d
+HOUSE_BUILD,Build,Строить
+HOUSE_READY,Your rabbit home is ready!,Дом кролика готов!
+HOUSE_ENTER,Enter,Войти
+HOUSE_EXIT,Leave,Выйти
+HOUSE_INTERIOR_HINT,Furniture slots are placeholders for future upgrades,Места для мебели — задел для будущих улучшений
+HOUSE_DEBUG_FREE,Debug: free stage,Debug: этап бесплатный
+ROOM_LIVING,Living room,Гостиная
+ROOM_BEDROOM,Bedroom,Спальня
+ROOM_BASEMENT,Basement,Подвал
+HOTSPOT_OUTSIDE,Outside,Наружу
+HOTSPOT_BEDROOM,Bedroom,Спальня
+HOTSPOT_BASEMENT,Downstairs,Вниз
+HOTSPOT_LIVING,Living room,Гостиная
+HOTSPOT_UPSTAIRS,Upstairs,Наверх

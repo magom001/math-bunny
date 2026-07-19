@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interiors/interior_room.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/interior_hotspot.gd" id="2_hotspot"]
+
+[sub_resource type="BoxShape3D" id="StairsShape"]
+size = Vector3(2.7, 2.0, 2.7)
+
+[node name="Basement" instance=ExtResource("1_base")]
+room_root_name = "Basement"
+room_title_key = "ROOM_BASEMENT"
+
+[node name="LivingStairs" type="Area3D" parent="Hotspots" index="0"]
+position = Vector3(-3.55, 0.9, -1.55)
+script = ExtResource("2_hotspot")
+target_scene = "res://scenes/interiors/living_room.tscn"
+label_key = "HOTSPOT_UPSTAIRS"
+label_offset = Vector3(0, 1.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hotspots/LivingStairs"]
+shape = SubResource("StairsShape")

@@ -16,6 +16,7 @@ var _overlay: CanvasLayer
 var _fade: ColorRect
 var _world: Node = null        # сохранённый инстанс мира, пока идёт мини-игра
 var _minigame: Node = null     # текущая мини-игра
+var _location: Node = null     # отдельная локация (например, интерьер дома)
 var _busy: bool = false        # идёт переход — игнорируем повторные вызовы
 var _pending_reward: Dictionary = {}   # награда локации за пройденную серию
 
@@ -34,7 +35,7 @@ func _ready() -> void:
 ## Запуск СЛУЧАЙНОЙ мини-игры из реестра.
 ## reward — награда локации { resource, amount }, начисляется при пройденной серии.
 func go_to_minigame(reward: Dictionary = {}) -> void:
-	if _busy or _minigame != null:
+	if _busy or _minigame != null or _location != null:
 		return
 	var def: Dictionary = MinigameRegistry.pick_random()
 	if def.is_empty():
@@ -44,17 +45,16 @@ func go_to_minigame(reward: Dictionary = {}) -> void:
 	await _go_to_minigame_def(def)
 
 func _go_to_minigame_def(def: Dictionary) -> void:
+	var packed: PackedScene = load(def.get("scene_path", ""))
+	if packed == null:
+		push_error("SceneRouter: не загрузить сцену мини-игры")
+		return
 	_busy = true
 	await _fade_to(1.0)
 	# Убираем мир из дерева, НЕ удаляя (сохраняем состояние).
 	_world = get_tree().current_scene
 	if _world:
 		get_tree().root.remove_child(_world)
-	var packed: PackedScene = load(def.get("scene_path", ""))
-	if packed == null:
-		push_error("SceneRouter: не загрузить сцену мини-игры")
-		_busy = false
-		return
 	_minigame = packed.instantiate()
 	get_tree().root.add_child(_minigame)   # add_child вызовет _ready() мини-игры
 	get_tree().current_scene = _minigame
@@ -70,6 +70,45 @@ func _go_to_minigame_def(def: Dictionary) -> void:
 		_minigame.finished.connect(_on_minigame_finished, CONNECT_ONE_SHOT)
 	if _minigame.has_method("setup"):
 		_minigame.setup(def)
+	await _fade_to(0.0)
+	_busy = false
+
+## Переход из мира в отдельную локацию с сохранением инстанса мира в памяти.
+func go_to_location(scene_path: String) -> void:
+	if _busy or _minigame != null or _location != null:
+		return
+	var packed: PackedScene = load(scene_path)
+	if packed == null:
+		push_error("SceneRouter: не загрузить локацию %s" % scene_path)
+		return
+	_busy = true
+	await _fade_to(1.0)
+	_world = get_tree().current_scene
+	if _world:
+		get_tree().root.remove_child(_world)
+	_location = packed.instantiate()
+	get_tree().root.add_child(_location)
+	get_tree().current_scene = _location
+	await _fade_to(0.0)
+	_busy = false
+
+## Смена одной внутренней локации на другую без восстановления мира между ними.
+func switch_location(scene_path: String) -> void:
+	if _busy or _world == null or _location == null:
+		return
+	var packed: PackedScene = load(scene_path)
+	if packed == null:
+		push_error("SceneRouter: не загрузить локацию %s" % scene_path)
+		return
+	_busy = true
+	await _fade_to(1.0)
+	var previous := _location
+	_location = packed.instantiate()
+	if previous:
+		get_tree().root.remove_child(previous)
+		previous.queue_free()
+	get_tree().root.add_child(_location)
+	get_tree().current_scene = _location
 	await _fade_to(0.0)
 	_busy = false
 
@@ -96,6 +135,9 @@ func return_to_world() -> void:
 	if _minigame:
 		_minigame.queue_free()
 		_minigame = null
+	if _location:
+		_location.queue_free()
+		_location = null
 	get_tree().root.add_child(_world)
 	get_tree().current_scene = _world
 	_world = null

@@ -14,6 +14,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	var tree := get_tree()
+	GameState.set_save_path_for_tests("user://test_game_state_save.json")
 	GameState.reset(true)   # чистое состояние
 
 	# ── 1) Лимит времени из рейтинга ──

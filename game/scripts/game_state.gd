@@ -17,6 +17,7 @@ extends Node
 ## влияет на speed_factor (а значит на ELO и на будущий лимит), НЕ на «провал».
 
 const SAVE_PATH := "user://save.json"
+var _save_path: String = SAVE_PATH
 
 # ── ELO ──
 const START_RATING := 1000.0
@@ -34,14 +35,29 @@ const TIME_AT_START := 11.0    # время на пример сразу за п
 const TIME_FLOOR := 4.0        # пол: ниже не опускаемся (меньше ~3 c нереально)
 const R_AT_FLOOR := 1700.0     # рейтинг, при котором достигается пол
 
+# ── Строительство дома ──
+# Числа временные: достаточно короткие для проверки полного vertical slice.
+const HOUSE_STAGES: Array[Dictionary] = [
+	{"id": "foundation", "recipe": {"stone": 2}},
+	{"id": "frame", "recipe": {"wood": 2}},
+	{"id": "shell", "recipe": {"stone": 2, "wood": 3}},
+	{"id": "finished", "recipe": {"stone": 2, "wood": 4}},
+]
+
 var _ratings: Dictionary = {}        # skill_id -> float
 var _series_done: Dictionary = {}    # skill_id -> int (для затухания K)
 var _inventory: Dictionary = {}      # res -> int (инвентарь: камень/дерево/…)
+var _house_stage: int = 0            # 0 = ghost-площадка; 1..4 = построенные стадии
+var debug_free_house_build: bool = (
+	OS.is_debug_build() and OS.get_environment("MATH_BUNNY_FREE_BUILD") == "1"
+)
 
 ## Эмитится при любом изменении рейтинга (для UI/дебаг-оверлея).
 signal rating_changed(skill_id: String, new_rating: float)
 ## Эмитится при любом изменении инвентаря (для HUD).
 signal inventory_changed(inventory: Dictionary)
+## Эмитится после успешного строительства или загрузки сохранения.
+signal house_stage_changed(stage: int)
 
 # Дебаг-оверлей с текущим ELO (только в debug-сборке).
 var _dbg_label: Label = null
@@ -89,10 +105,45 @@ func has(recipe: Dictionary) -> bool:
 func spend(recipe: Dictionary) -> bool:
 	if not has(recipe):
 		return false
-	for res in recipe:
-		_inventory[res] = get_count(res) - int(recipe[res])
+	_spend_unchecked(recipe)
 	save_state()
 	inventory_changed.emit(inventory())
+	return true
+
+func _spend_unchecked(recipe: Dictionary) -> void:
+	for res in recipe:
+		_inventory[res] = get_count(res) - int(recipe[res])
+
+# ── Дом ─────────────────────────────────────────────────────────────
+## Текущая построенная стадия: 0 = площадка, HOUSE_STAGES.size() = готов.
+func house_stage() -> int:
+	return _house_stage
+
+func is_house_complete() -> bool:
+	return _house_stage >= HOUSE_STAGES.size()
+
+## Данные следующей стадии или пустой словарь, если дом готов.
+func next_house_stage() -> Dictionary:
+	if is_house_complete():
+		return {}
+	var stage_def: Dictionary = HOUSE_STAGES[_house_stage].duplicate(true)
+	if debug_free_house_build:
+		stage_def["recipe"] = {}
+	return stage_def
+
+## Атомарно списать рецепт и продвинуть дом на одну стадию.
+func try_build_house_stage() -> bool:
+	var stage_def := next_house_stage()
+	if stage_def.is_empty():
+		return false
+	var recipe: Dictionary = stage_def["recipe"]
+	if not has(recipe):
+		return false
+	_spend_unchecked(recipe)
+	_house_stage += 1
+	save_state()
+	inventory_changed.emit(inventory())
+	house_stage_changed.emit(_house_stage)
 	return true
 
 ## Лимит времени на пример для навыка (0 = без таймера).
@@ -137,18 +188,23 @@ func apply_puzzle_result(result: Dictionary) -> Dictionary:
 
 # ── Сохранение/загрузка ──────────────────────────────────────────────
 func save_state() -> void:
-	var data := {"ratings": _ratings, "series": _series_done, "inventory": _inventory}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var data := {
+		"ratings": _ratings,
+		"series": _series_done,
+		"inventory": _inventory,
+		"house_stage": _house_stage,
+	}
+	var f := FileAccess.open(_save_path, FileAccess.WRITE)
 	if f == null:
-		push_warning("GameState: не открыть %s для записи" % SAVE_PATH)
+		push_warning("GameState: не открыть %s для записи" % _save_path)
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
 
 func load_state() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(_save_path):
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(_save_path, FileAccess.READ)
 	if f == null:
 		return
 	var txt := f.get_as_text()
@@ -164,18 +220,29 @@ func load_state() -> void:
 	var inv: Dictionary = d.get("inventory", {})
 	for res in inv:
 		_inventory[res] = int(inv[res])
+	_house_stage = clampi(int(d.get("house_stage", 0)), 0, HOUSE_STAGES.size())
 	_refresh_debug_overlay()
 	inventory_changed.emit(inventory())
+	house_stage_changed.emit(_house_stage)
 
 ## Сброс в память (для тестов/новой игры). delete_file=true стирает и файл.
 func reset(delete_file: bool = false) -> void:
 	_ratings.clear()
 	_series_done.clear()
 	_inventory.clear()
-	if delete_file and FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	_house_stage = 0
+	if delete_file and FileAccess.file_exists(_save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_save_path))
 	_refresh_debug_overlay()
 	inventory_changed.emit(inventory())
+	house_stage_changed.emit(_house_stage)
+
+## Изолирует headless-тесты от настоящего пользовательского сохранения.
+func set_save_path_for_tests(path: String) -> void:
+	if not path.begins_with("user://test_"):
+		push_error("GameState: test save path must start with user://test_")
+		return
+	_save_path = path
 
 # ── Дебаг-оверлей ELO ─────────────────────────────────────
 # CanvasLayer-ребёнок автозагрузки → живёт поверх любой сцены (мир и мини-игра),

@@ -5,6 +5,10 @@ extends SceneTree
 # Запуск ОКОННЫЙ (без --headless): SHOT_PATH=/tmp/x.png godot --path . -s res://tools/shoot_quarry.gd
 
 func _initialize() -> void:
+	var game_state := root.get_node_or_null("GameState")
+	if game_state:
+		game_state.set_save_path_for_tests("user://test_shoot_quarry_save.json")
+		game_state.reset(true)
 	var mode := OS.get_environment("MODE")
 	if mode == "minigame":
 		var s: Node = load("res://scenes/minigames/number_bonds.tscn").instantiate()

@@ -11,8 +11,9 @@ const GRASS := preload("res://shaders/grass.gdshader")
 @export var blade_height: float = 0.5
 @export var blade_width: float = 0.06
 
-# Вызывается миром после готовности террейна.
-func generate(terrain: Node) -> void:
+# Вызывается миром после готовности террейна. exclusion_zones убирают траву
+# с площадок, которые должны оставаться чистыми (сейчас — стройка дома).
+func generate(terrain: Node, exclusion_zones: Array = []) -> void:
 	add_to_group("no_toon")   # свой шейдер, toon-проход мира не трогает
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -30,6 +31,8 @@ func generate(terrain: Node) -> void:
 		var z: float = rng.randf_range(-half, half)
 		if terrain.has_method("is_underwater") and terrain.is_underwater(x, z):
 			continue
+		if _is_excluded(Vector2(x, z), exclusion_zones):
+			continue
 		var y: float = terrain.height_at(x, z)
 		var yaw: float = rng.randf_range(0.0, TAU)
 		var s: float = rng.randf_range(0.8, 1.25)
@@ -45,6 +48,13 @@ func generate(terrain: Node) -> void:
 	m.shader = GRASS
 	m.set_shader_parameter("blade_height", blade_height)
 	material_override = m
+
+func _is_excluded(point: Vector2, zones: Array) -> bool:
+	for zone in zones:
+		var center: Vector2 = zone.get("center", Vector2.ZERO)
+		if point.distance_to(center) < float(zone.get("radius", 0.0)):
+			return true
+	return false
 
 # Одна травинка — треугольник (низ шире, верх — остриё), нормаль вверх.
 func _blade_mesh() -> ArrayMesh:

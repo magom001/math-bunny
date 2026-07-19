@@ -1,13 +1,15 @@
-[gd_scene load_steps=19 format=3 uid="uid://b8rabbitworld01"]
+[gd_scene load_steps=23 format=3 uid="uid://b8rabbitworld01"]
 
-[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
-[ext_resource type="PackedScene" path="res://assets/rabbit.glb" id="2_rabbit"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="3_world"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="4_terrain"]
 [ext_resource type="Script" path="res://scripts/pond.gd" id="5_pond"]
 [ext_resource type="Script" path="res://scripts/grass.gd" id="6_grass"]
 [ext_resource type="Script" path="res://scripts/quarry.gd" id="7_quarry"]
 [ext_resource type="Script" path="res://scripts/inventory_hud.gd" id="8_invhud"]
+[ext_resource type="Script" path="res://scripts/resource_node.gd" id="9_resource"]
+[ext_resource type="Script" path="res://scripts/rabbit_house.gd" id="10_house"]
+[ext_resource type="PackedScene" path="res://assets/house/rabbit_house_blockout.glb" id="11_house_model"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.35, 0.58, 0.85, 1)
@@ -36,13 +38,6 @@ material = SubResource("GroundMat")
 [sub_resource type="BoxShape3D" id="GroundCol"]
 size = Vector3(80, 1, 80)
 
-[sub_resource type="CapsuleShape3D" id="PlayerCol"]
-radius = 0.7
-height = 2.0
-
-[sub_resource type="BoxShape3D" id="PlayerBodyCol"]
-size = Vector3(1.1, 2.0, 2.7)
-
 [sub_resource type="StandardMaterial3D" id="ObstacleMat"]
 albedo_color = Color(0.55, 0.57, 0.62, 1)
 roughness = 0.95
@@ -68,6 +63,21 @@ emission_energy_multiplier = 3.0
 inner_radius = 0.55
 outer_radius = 0.95
 material = SubResource("WaypointMat")
+
+[sub_resource type="StandardMaterial3D" id="GroveMat"]
+albedo_color = Color(0.62, 0.43, 0.26, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="GroveMesh"]
+material = SubResource("GroveMat")
+top_radius = 1.1
+bottom_radius = 1.25
+height = 2.4
+radial_segments = 10
+rings = 2
+
+[sub_resource type="BoxShape3D" id="HouseBarrierShape"]
+size = Vector3(7.0, 3.6, 5.2)
 
 [node name="World" type="Node3D"]
 script = ExtResource("3_world")
@@ -99,26 +109,30 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 mesh = SubResource("WaypointMesh")
 
-[node name="Player" type="CharacterBody3D" parent="."]
+[node name="Grove" type="Node3D" parent="."]
+position = Vector3(-5, 1.2, 7)
+script = ExtResource("9_resource")
+reward_resource = "wood"
+
+[node name="Stump" type="MeshInstance3D" parent="Grove"]
+mesh = SubResource("GroveMesh")
+
+[node name="HouseBarrier" type="StaticBody3D" parent="NavRegion"]
+position = Vector3(-10, 1.8, -8)
+rotation = Vector3(0, 0.895, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavRegion/HouseBarrier"]
+shape = SubResource("HouseBarrierShape")
+
+[node name="House" type="Node3D" parent="."]
+position = Vector3(-10, 0, -8)
+rotation = Vector3(0, 0.895, 0)
+script = ExtResource("10_house")
+
+[node name="Model" parent="House" instance=ExtResource("11_house_model")]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-script = ExtResource("1_player")
-
-[node name="Rabbit" parent="Player" instance=ExtResource("2_rabbit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
-shape = SubResource("PlayerCol")
-
-[node name="NavAgent" type="NavigationAgent3D" parent="Player"]
-path_desired_distance = 1.0
-target_desired_distance = 1.0
-radius = 0.6
-height = 2.0
-avoidance_enabled = false
-
-[node name="Camera3D" type="Camera3D" parent="Player"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 6)
-fov = 48.0
 
 [node name="Pond" type="MeshInstance3D" parent="."]
 script = ExtResource("5_pond")
